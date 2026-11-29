@@ -1,3 +1,3 @@
 # MSc Economics — Nova SBE
 
-Projects will be added here.
+- [Unemployment: Hysteresis versus the Natural Rate](econometrics-unemployment-hysteresis) — Econometrics, November 2026

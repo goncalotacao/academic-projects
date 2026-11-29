@@ -16,4 +16,6 @@ Selected projects from my studies:
 
 ## MSc Economics — Nova SBE
 
-Coming soon.
+| Project | Course | Date | Topics | Stack |
+|---|---|---|---|---|
+| [Unemployment: Hysteresis vs the Natural Rate](msc-economics-nova-sbe/econometrics-unemployment-hysteresis) | Econometrics | Nov 2026 | Unit-root tests (ADF, DF-GLS, KPSS), matched samples, Monte Carlo power | R |

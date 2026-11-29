@@ -1,0 +1,1130 @@
+---
+title: "Unemployment: Hysteresis versus the Natural Rate"
+subtitle: "Evidence from the United States and the euro area, and the power of unit-root tests in short samples"
+author:
+  - "Gonçalo Tacão (78125)"
+  - "Constança Fernandes (78362)"
+  - "Maria Pimentel (62826)"
+  - "Leonor Macedo (56883)"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  pdf_document:
+    number_sections: true
+    fig_caption: true
+geometry: margin=2.5cm
+fontsize: 11pt
+linestretch: 1.1
+bibliography: references.bib
+header-includes:
+  - \makeatletter\renewcommand{\fps@figure}{!htbp}\renewcommand{\fps@table}{!htbp}\makeatother
+  - \usepackage{needspace}
+  - \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
+link-citations: true
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.align = "center", out.width = "90%")
+library(knitr)
+library(urca)
+library(lmtest)
+
+# Numbers quoted in the text are pulled from the estimated objects by inline
+# code rather than typed, so the prose cannot drift from the results.
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+pct <- function(x) sprintf("%.0f per cent", 100 * x)
+```
+
+\begin{abstract}
+\noindent
+This note asks whether unemployment reverts to a natural rate or has a unit
+root, compares the United States with the euro area, and asks how much the
+available samples can say. Over almost seventy-nine years the US rate rejects
+the unit root. Cut to the thirty-two years for which euro-area data exist, the
+same series no longer rejects under the augmented Dickey-Fuller test. US
+windows of the same length reject in about a third of cases, and simulation puts
+the power of the Dickey-Fuller test near nine per cent at the relevant
+persistence and sample size. DF-GLS, with finite-sample critical values,
+rejects for the shortened US series and not for the euro area, with or without
+the pandemic years, but its simulated power at this persistence is only about
+eleven per cent. Before the pandemic the two regions have persistence estimates
+the data cannot tell apart. The euro-area non-rejection therefore says little
+about the euro-area labour market.
+\end{abstract}
+
+# Introduction
+
+When a recession raises unemployment, does it come back down? Euro-area
+unemployment rose after the oil shocks of the 1970s and stayed high for two
+decades, while US unemployment kept returning to five or six per cent. That
+contrast motivated the hysteresis hypothesis of @blanchard1986. If the
+long-term unemployed lose skills, leave the labour force or are screened out by
+employers, and if wages are bargained by those who kept their jobs, a recession
+can raise unemployment for good.
+
+The distinction matters for policy. If unemployment reverts to a structural
+level, recessions correct themselves and demand policy buys only temporary
+relief. If it does not, every quarter of high unemployment destroys capacity
+that is never recovered, and the case for fast and aggressive stabilisation is
+much stronger.
+
+This note asks whether the unemployment rate is stationary around a constant or
+has a unit root, whether the answer differs between the United States and the
+euro area, and how much the available samples can say. The mapping into
+econometrics is direct. A shock with a permanent effect is a unit root, and a
+shock that dies out is stationarity around a mean.
+
+It is well known that unit-root tests have little power against persistent
+stationary alternatives. It is less common to measure what that means for a
+particular comparison. Our approach uses the long US series as a benchmark. We
+take a series that rejects the unit root over its full sample, cut it to the
+length and period of the euro-area sample, and check whether the verdict
+survives.
+
+Under the Dickey-Fuller test it does not. The statistic moves from well below
+the critical value to above it when the US sample is cut to the euro-area
+window. Rolling windows of 118 quarters, the length of the euro-area sample up
+to 2019Q4, reject in about a third of cases, and simulation at the relevant
+persistence puts power near nine per cent. DF-GLS splits the two regions, since
+it rejects for the restricted US sample and not for the euro area. Its simulated
+power at this persistence is only slightly higher, though, so a split of this
+kind is also what two equally persistent series would often produce.
+
+Section 2 reviews the literature. Section 3 describes the data, the tests, the
+research design and the simulation. Section 4 reports the results and their
+economic reading, and Section 5 concludes.
+
+# Related literature
+
+## Hysteresis: origin and mechanisms
+
+@blanchard1986 brought hysteresis into the study of unemployment to explain why
+European unemployment did not return to its pre-1973 level. Their mechanism
+works through wage setting. Employed insiders bargain over wages and have no
+interest in moderating them to bring unemployed outsiders back in, so a shock
+that raises unemployment also raises the level at which the labour market
+settles. Other mechanisms work on the supply side. Skills depreciate during long
+spells out of work, employers read gaps in an employment history as a bad
+signal, and discouraged workers leave the labour force and do not come back when
+vacancies return.
+
+The hypothesis has a strict and a loose reading, which the literature does not
+always separate. Strict hysteresis means the effect of a shock is permanent,
+which in a time-series model is a unit root. The loose reading only means that
+reversion is slow. The two have different policy implications and, as Section 4
+shows, are very hard to tell apart in the data.
+
+## Evidence for the United States and the euro area
+
+Two findings recur in this literature, and a third feature of it is rarely
+discussed. The first is a transatlantic asymmetry. @leonledesma2002 applies
+panel unit-root tests to US states and EU countries and finds stationarity
+better supported for the United States, and @dreger2006 reach a similar
+conclusion once cross-sectional dependence is allowed for, although their
+European results vary across specifications. The second is that persistence is
+high everywhere and may have risen. @marques2017 study OECD countries after the
+Great Recession and estimate autoregressive coefficients close to unity, with a
+change in behaviour after 2008. High persistence and a unit root are different
+claims, but they are hard to separate in samples of the usual length.
+
+The third feature is how the comparison is built. US series start in the 1940s
+and euro-area aggregates in the 1990s, so the regions are compared on samples of
+very different length, and the European conclusion usually rests on a failure to
+reject rather than on a rejection. Neither point is new, and @enders2014 treats
+the power problem at length. What we try to add is a measure, for this
+particular comparison, of how much of the apparent difference the asymmetry
+alone could produce.
+
+## Breaks, power, and what this note adds
+
+Two problems are known to affect this design. The first is structural change.
+@perron1989 showed that a single break in a deterministic component makes a
+stationary series look integrated, and @papell2000 found that allowing for one
+break reverses the unit-root conclusion for most of sixteen OECD countries. The
+second is power. The augmented Dickey-Fuller test has low power against
+alternatives close to unity. Against an autoregressive coefficient of 0.95 in a
+sample of about a hundred observations it rejects only a small fraction of the
+time, which Section 4.4 confirms by simulation at T = 118.
+
+The power problem is usually acknowledged in passing. Here we try to measure
+it. The question is not whether euro-area unemployment is integrated but how
+much the available sample could tell us either way, and we answer it by
+applying the same tests to a series whose behaviour over a longer sample is
+already known.
+
+# Methodology
+
+## Data
+
+```{r data-load}
+read_raw <- function(f) {
+  d <- read.csv(file.path("../data/raw", f))
+  d$date <- as.Date(d$date)
+  d[order(d$date), c("date", "value")]
+}
+
+# The document runs either from the raw CSVs, if they are present, or from the
+# .RData file supplied with it, which holds the same three monthly series. The
+# results are identical; the fallback exists so that the note reproduces for a
+# reader who receives only the .Rmd and the data file.
+csvs <- c("US_UNRATE_monthly.csv",
+          "EA_OECD_LRHUTTTTEZM156S_monthly.csv",
+          "EA_ECB_LFSI_EA20_monthly.csv")
+
+if (all(file.exists(file.path("../data/raw", csvs)))) {
+  us_raw  <- read_raw(csvs[1])
+  ea_raw  <- read_raw(csvs[2])
+  ecb_raw <- read_raw(csvs[3])
+} else {
+  load("../data/dados.RData")   # supplies us_raw, ea_raw and ecb_raw
+}
+
+stopifnot(exists("us_raw"), exists("ea_raw"), exists("ecb_raw"))
+```
+
+```{r data-audit, include = FALSE}
+# Runs on every knit. The table is reported in the appendix; the audit exists
+# here to fail loudly if the raw data ever contain anything other than the one
+# gap documented below.
+audit <- function(d, label) {
+  expected <- length(seq(min(d$date), max(d$date), by = "month"))
+  na_dates <- format(d$date[is.na(d$value)], "%Y-%m")
+  data.frame(
+    Series           = label,
+    Start            = format(min(d$date), "%Y-%m"),
+    End              = format(max(d$date), "%Y-%m"),
+    Months           = nrow(d),
+    Gaps             = expected - nrow(d),
+    `Missing values` = sum(is.na(d$value)),
+    `Dates missing`  = if (length(na_dates)) paste(na_dates, collapse = ", ") else "--",
+    check.names      = FALSE
+  )
+}
+
+audit_tab <- rbind(
+  audit(us_raw,  "US, UNRATE"),
+  audit(ea_raw,  "Euro area, OECD"),
+  audit(ecb_raw, "Euro area, ECB EA20")
+)
+
+stopifnot(all(audit_tab$Gaps == 0),
+          audit_tab$`Dates missing`[1] == "2025-10")
+```
+
+We use two monthly, seasonally adjusted unemployment rates, the series named in
+the assignment brief. The US series is the civilian unemployment rate of the
+Bureau of Labor Statistics, distributed by FRED as `UNRATE` and available from
+January 1948. The euro-area series is the OECD harmonised rate for the
+nineteen-member euro area, distributed by FRED as `LRHUTTTTEZM156S`, which runs
+from July 1990 until it was discontinued in January 2023. It covers a fixed
+group of countries throughout, which avoids the artificial breaks a changing
+membership would create. Section 4.5 also uses the European Central Bank's
+rate for the twenty-member area, also of fixed composition, which runs to 2026.
+The monetary union did not exist before 1999, so euro-area figures for earlier
+years are built backwards from national data.
+
+Both series are aggregated to quarterly averages. Monthly data would triple the
+number of observations but cover exactly the same years, and what a unit-root
+test can learn depends on the span of the sample rather than on how often it is
+sampled [@shiller1985]. Sampling the same history more often adds little, pushes
+the estimated autoregressive coefficient towards unity and needs many more
+augmentation lags. Averaging is not neutral either. The mean of three months
+links consecutive quarters mechanically [@working1960], so part of the measured
+persistence comes from the aggregation rule and not from the labour market. Taking the last month of each
+quarter avoids this but keeps the full survey measurement error, which biases
+persistence the other way. Neither rule is clean, so Section 4.5 reports both,
+as well as the monthly series.
+
+A quarter enters the sample only if at least two of its three months are
+observed. One observation is missing. The October 2025 US rate will never be
+published, because the Bureau of Labor Statistics could not run the Current
+Population Survey during the federal government shutdown and cancelled that
+month's employment report. The 2025Q4 figure is therefore the average of
+November and December, and nothing is imputed. The last US quarter, 2026Q4, is
+left out, since only October 2026 is available. Imputing the sample mean would
+manufacture exactly the mean reversion we want to test, and methods that ignore
+the time ordering of the data make little sense for a series whose ordering is
+the object of study. Section 4.5 shows that ending the US sample in 2025Q3
+changes nothing, and Table A1 reports the full data audit. Table 1 summarises
+the resulting series, with 315 quarters for the United States and 130 for the
+euro area.
+
+```{r data-build}
+# Quarterly aggregation. A quarter enters if at least `min_months` of its months
+# carry a value, which retains 2025Q4 without imputing its missing October.
+to_quarterly <- function(d, min_months = 2L, how = c("mean", "point")) {
+  how  <- match.arg(how)
+  m    <- as.integer(format(d$date, "%m"))
+  y    <- as.integer(format(d$date, "%Y"))
+  key  <- y * 10L + ((m - 1L) %/% 3L + 1L)
+  n_ok <- ave(as.integer(!is.na(d$value)), key, FUN = sum)
+  keep <- n_ok >= min_months
+
+  if (how == "mean") {
+    v <- tapply(d$value[keep], key[keep], mean, na.rm = TRUE)
+  } else {
+    sel <- keep & (m %% 3L == 0L) & !is.na(d$value)
+    v   <- tapply(d$value[sel], key[sel], identity)
+  }
+  k <- as.integer(names(v))
+  stopifnot(all(diff(k %/% 10L * 4L + k %% 10L) == 1L))
+  ts(as.numeric(v), start = c(k[1] %/% 10L, k[1] %% 10L), frequency = 4)
+}
+
+us  <- to_quarterly(us_raw)
+ea  <- to_quarterly(ea_raw)
+ecb <- to_quarterly(ecb_raw)
+
+us_m     <- window(us, start = start(ea), end = end(ea))   # matched sample
+us_trunc <- window(us, end = c(2025, 3))                   # robustness, 4.5
+
+us_point <- to_quarterly(us_raw, how = "point")
+ea_point <- to_quarterly(ea_raw, how = "point")
+
+# The monthly US series still carries the absent October 2025 observation, and
+# a unit-root test cannot be run on a series with an interior gap. For the
+# monthly robustness check it is therefore truncated at the last month before
+# the gap. The quarterly series is unaffected: 2025Q4 is built from the two
+# months that exist.
+first_na <- which(is.na(us_raw$value))[1]
+n_keep   <- if (is.na(first_na)) nrow(us_raw) else first_na - 1L
+us_mon   <- ts(us_raw$value[1:n_keep], start = c(1948, 1), frequency = 12)
+ea_mon   <- ts(ea_raw$value, start = c(1990, 7), frequency = 12)
+stopifnot(!anyNA(us_mon), !anyNA(ea_mon))
+
+save(us, us_m, us_trunc, ea, ecb, us_raw, ea_raw, ecb_raw,
+     file = "../data/dados.RData")
+
+lab <- function(x) sprintf("%dQ%d", x[1], x[2])
+L   <- list(us, us_m, ea)
+
+tab1 <- data.frame(
+  Series = c("US, full", "US, matched", "Euro area"),
+  Start  = sapply(L, function(s) lab(start(s))),
+  End    = sapply(L, function(s) lab(end(s))),
+  T      = sapply(L, length),
+  Mean   = round(sapply(L, mean), 2),
+  SD     = round(sapply(L, sd), 2)
+)
+
+kable(tab1, row.names = FALSE, booktabs = TRUE,
+      caption = "Series, samples and descriptive statistics.")
+```
+
+## Unit-root and stationarity tests
+
+Stationarity is assessed with the augmented Dickey-Fuller regression
+[@dickey1979] with a constant and no trend,
+
+$$\Delta x_t \;=\; \delta_0 \;+\; \rho\,x_{t-1} \;+\; \sum_{j=1}^{p-1}\alpha^{*}_{j}\,\Delta x_{t-j} \;+\; \varepsilon_t ,$$
+
+where $x_t$ is the unemployment rate, $\delta_0$ an intercept, $p$ the order of
+the underlying autoregression and $\varepsilon_t$ a disturbance that the
+augmentation should make approximately white noise. The hypotheses are
+
+$$H_0:\ \rho = 0 \quad \text{(integrated: hysteresis)} \qquad\text{against}\qquad H_1:\ \rho < 0 \quad \text{(stationary around a constant: natural rate)} .$$
+
+The test asks whether the current level helps predict the direction of the next
+change. It needs no reference level, which is why it suits this question. Under
+the null there is no unconditional mean, so any diagnostic that compares the
+series with its own mean assumes the answer.
+
+We use the case with a constant and no trend because it matches the economics.
+An unemployment rate is bounded and has no reason to trend forever, so the
+relevant alternative is stationarity around a non-zero mean. The choice matters,
+since the limiting distribution of the statistic depends on the deterministic
+terms included, and adding a trend lowers power further.
+
+The number of lagged differences, $p-1$ in the notation above, is chosen once
+for each series and then kept fixed across all samples of that series. Too few
+lags leave serial correlation and distort the size of the test, while too many
+cost power. For every order from zero to eight, Table A2 reports the Akaike and
+Schwarz criteria and a Breusch-Godfrey test for residual autocorrelation up to
+four quarters, all estimated on a common sample so that the criteria are
+comparable. We keep the order with the lowest Schwarz criterion among those the
+Breusch-Godfrey test does not reject at five per cent, and we select on the
+samples ending in 2019Q4. The 2020 observations dominate the sum of squared
+residuals and distort both the criteria and the residual test. On the full US
+sample the rule would keep no lagged difference, yet without 2020 that
+specification leaves strong residual autocorrelation (Breusch-Godfrey p-value
+below 0.001). This is the same reason we prefer pre-pandemic samples to impulse
+dummies elsewhere. Critical values for the Dickey-Fuller test are Fuller's
+tabulated values. For DF-GLS we simulate the finite-sample five per cent value
+for each sample size and lag order, because the asymptotic value of $-1.94$ is
+too lenient at around 120 observations, where the simulated value is close to
+$-2.1$. The
+ordinary $t$ table does not apply, because under the null the regressor is
+integrated, the estimator converges at rate $T$ rather than $\sqrt{T}$, and the
+limiting distribution is skewed and non-normal.
+
+We include no intervention dummies for the 2020 shock. Treating it as a question
+of sample period keeps the specification and its critical values unchanged,
+which seemed better than adding a term whose effect on the distribution of the
+statistic would have to be argued. Section 4.5 re-estimates on samples ending in
+2019Q4 instead, and also discusses deterministic breaks.
+
+An unemployment rate is bounded and a unit-root process has unbounded variance, so taken literally the
+null cannot be true for this series. The test is better read as asking how close
+the largest root is to unity, and the quantity that carries the economics is the
+implied half-life rather than the verdict. That is why Section 4.3 reports
+persistence directly.
+
+Three further tests are reported. The Phillips-Perron test [@phillips1988] keeps
+the Dickey-Fuller regression but corrects the statistic non-parametrically for
+serial correlation, which checks that the conclusions do not depend on the lag
+rule. The DF-GLS test of @elliott1996 removes the deterministic term by
+generalised least squares before testing and is much more powerful against
+persistent alternatives, which matters when power is the subject. The KPSS test [@kwiatkowski1992] reverses the hypotheses and takes
+stationarity as the null.
+
+Read together, the Dickey-Fuller and KPSS tests give four outcomes. If the first
+rejects and the second does not, the evidence supports $I(0)$. In the reverse
+case it is compatible with $I(1)$. If both reject, the result is conflicting and
+points to a break or long memory, and if neither rejects it is inconclusive.
+That last cell is the central concern of this note. It is not evidence of
+hysteresis, only evidence that the sample cannot discriminate between the
+hypotheses. Each series is tested in levels and in first differences, the latter
+to confirm integration of order one rather than two.
+
+## Research design: matched samples
+
+Comparing the US and euro-area results directly mixes two things. The series
+differ by region, which is what we care about, and by sample length, which is an
+accident of data availability (315 quarters against 130). A difference in
+outcome could therefore have an economic or a statistical explanation, and the
+comparison alone cannot separate them.
+
+Our design holds the region fixed and varies the sample. The US series is tested
+over its full span, over the window covered by euro-area data and, in Section
+4.4, over every window of that length. The restricted sample shows what the test
+can detect at the euro area's sample size, on a series whose longer sample
+rejects the unit root.
+
+This benchmark has two limitations. First, the restricted window is not only
+shorter but also a different historical period, so length and period change
+together and three rows of results cannot attribute a loss of rejection to
+either. Repeating the exercise over all windows of the same length helps
+separate them, and Section 4.4 does so. Second, and more awkward, the benchmark
+treats the restricted US sample as stationary because the full sample is, which
+only holds if the underlying parameter is stable. Section 4.4 shows that US
+persistence in fact rises over the sample. If post-1990 US unemployment really
+has a root near 0.98, a non-rejection on that window may be correct rather than
+a failure of the test. The matched sample is therefore a benchmark for the
+effect of length conditional on parameter stability, and the power argument
+rests on the simulation in Section 3.4, where the data-generating process is
+known by construction.
+
+## Simulating power
+
+The rolling windows use real data but overlap, so their rejection frequencies
+are descriptive rather than formal estimates of power. The simulation
+complements them with independent draws.
+
+For each combination of a persistence parameter $\phi$ and a sample size, we
+generate two thousand stationary AR(1) series and apply the regression above
+with one lagged difference, the order selected for the euro area. The critical
+value for each sample size is not taken from a table. It is the fifth percentile
+of the simulated null distribution at $\phi = 1$ for that sample size, so the
+size of the test is exactly five per cent and the exercise measures power alone.
+This size-adjusted power goes slightly beyond the course exercises, which use
+tabulated critical values, but it involves nothing unusual, since the
+Dickey-Fuller distributions have no closed form and their critical values are
+themselves obtained by simulation [@mackinnon1996]. The same is done for
+DF-GLS at the euro-area sample size. The seed is fixed at 706 and the first two hundred
+observations of each path are discarded as burn-in.
+
+The simulated process is a homoskedastic Gaussian AR(1), simpler than the series
+actually tested. Quarterly averaging adds some moving-average structure, and
+Section 4.1 shows a clear fall in the volatility of US changes after the
+mid-1980s. Both would affect size and power, so the figures should be read as
+orders of magnitude rather than exact values for these data.
+
+# Results and economic analysis
+
+## The series
+
+```{r fig-series, fig.height = 5.2, fig.cap = "Unemployment rate, quarterly averages. The shaded band marks the window over which the euro-area series is observed, and to which the matched US sample is restricted. Dashed horizontal lines are sample means over that window."}
+op <- par(mfrow = c(2, 1), mar = c(3.2, 4, 2, 1), mgp = c(2.2, 0.6, 0), cex = 0.85)
+
+w0 <- 1990.5; w1 <- 2022.75
+col_us <- "grey25"; col_ea <- "firebrick"
+
+ticks  <- seq(1950, 2025, by = 5)
+labels <- ifelse(ticks %% 10 == 0, ticks, "")
+events <- c("1973 oil shock" = 1973.75, "GFC 2008" = 2008.75,
+            "Euro crisis" = 2011.5, "COVID" = 2020.25)
+
+draw_axis <- function() {
+  axis(1, at = ticks, labels = labels, tcl = -0.3)
+  axis(1, at = seq(1950, 2025, by = 10), labels = FALSE, tcl = -0.6, lwd.ticks = 1.4)
+}
+
+plot(us, type = "n", xlim = c(1948, 2027), ylim = range(c(us, ea)),
+     ylab = "Unemployment rate (%)", xlab = "", main = "Levels", xaxt = "n")
+rect(w0, par("usr")[3], w1, par("usr")[4], col = "grey92", border = NA)
+abline(v = events, col = "grey65", lty = 3)
+abline(h = mean(us_m), lty = 2, col = col_us)
+abline(h = mean(ea),   lty = 2, col = col_ea)
+lines(us, lwd = 1.6, col = col_us); lines(ea, lwd = 1.6, col = col_ea)
+text(events, par("usr")[4], names(events), srt = 90,
+     adj = c(1.05, -0.3), cex = 0.6, col = "grey35")
+draw_axis(); box()
+legend("topleft", bty = "n", lwd = 1.6, col = c(col_us, col_ea),
+       legend = c("United States", "Euro area"))
+
+d_us <- diff(us); d_ea <- diff(ea)
+plot(d_us, type = "n", xlim = c(1948, 2027), ylim = range(c(d_us, d_ea)),
+     ylab = expression(Delta * " unemployment (pp)"), xlab = "",
+     main = "First differences", xaxt = "n")
+rect(w0, par("usr")[3], w1, par("usr")[4], col = "grey92", border = NA)
+abline(v = events, col = "grey65", lty = 3); abline(h = 0, col = "grey60")
+lines(d_us, lwd = 1.2, col = col_us); lines(d_ea, lwd = 1.2, col = col_ea)
+draw_axis(); box()
+par(op)
+```
+
+Figure 1 plots both series in levels and in first differences. Three features
+of the levels bear on what follows. First, within the common window the US
+series moves back and forth around its sample mean, while the euro-area series
+spends long stretches on one side of it, above the mean from 1993 to 1999 and
+from 2009 to 2016 and below it in between and afterwards. Crossings of
+the mean are an informal sign of mean reversion, but over this window the two
+series cross it a similar number of times, so the figure does not separate them
+clearly.
+
+Second, the euro-area rate stood at about 7.5 per cent in 2007, peaked near 12
+per cent in 2013 and was back at its pre-crisis level by 2019. This is
+suggestive, not decisive. An integrated series also revisits old levels, so a
+round trip like this does not rule out a unit root. It does make slow reversion
+a more natural reading of the path than no reversion at all, and the difference
+between the two lies exactly where these tests have very little power (Section
+4.4).
+
+Third, the episode that motivated the hysteresis hypothesis, the rise in
+European unemployment after the 1970s oil shocks, falls before the euro-area
+sample starts in 1990. Our evidence speaks to the post-1990 period only.
+
+The first-difference panel shows both series moving around zero with no visible
+trend, consistent with levels integrated of order at most one. It also shows
+that US quarterly changes were much more volatile before the mid-1980s than
+after. A change in the error variance is not the break in level that
+@perron1989 showed can mimic a unit root, but it can distort the size of the
+tests, and Section 4.5 returns to both kinds of break. All these readings are
+informal, since the mean lines in Figure 1 belong to this realisation and not to
+the process. The figure motivates the question but cannot settle it.
+
+\needspace{10\baselineskip}
+
+## Test results
+
+```{r tab-lag-selection, include = FALSE}
+# Lag selection is made explicitly rather than delegated to the test routine.
+# Residual autocorrelation is checked up to four quarters. The table is
+# reported in the appendix.
+# The ADF regression is fitted directly, so that a residual test can be run on
+# the fitted model rather than on a summary object.
+# `drop` removes the first rows so that every candidate order is estimated on
+# the same observations, which makes the information criteria comparable.
+adf_reg <- function(x, p, drop = 0L) {
+  dx <- as.numeric(diff(x))
+  d  <- data.frame(dx = dx, lev = as.numeric(head(x, -1)))
+  if (p > 0) for (j in seq_len(p)) d[[paste0("dl", j)]] <- c(rep(NA, j), head(dx, -j))
+  if (drop > 0) d <- d[-seq_len(drop), , drop = FALSE]
+  lm(dx ~ ., data = d)
+}
+
+lag_diag <- function(x, label, lags_max = 8L, bg_order = 4L) {
+  do.call(rbind, lapply(0:lags_max, function(k) {
+    fit <- adf_reg(x, k, drop = lags_max)
+    e   <- residuals(fit); n <- length(e)
+    np  <- length(coef(fit)); rss <- sum(e^2)
+    data.frame(Series = label, `diff. lags` = k,
+               AIC = round(n * log(rss / n) + 2 * np, 1),
+               BIC = round(n * log(rss / n) + np * log(n), 1),
+               `BG p` = round(bgtest(fit, order = bg_order)$p.value, 3),
+               check.names = FALSE)
+  }))
+}
+
+# Selection is made on samples ending in 2019Q4 (see Section 3.2), once per
+# series: the matched US sample is the same series and uses the same order.
+pre19 <- function(x) window(x, end = if (frequency(x) == 12) c(2019, 12) else c(2019, 4))
+pick <- function(tab) {
+  ok <- tab[tab[["BG p"]] >= 0.05, ]
+  ok[["diff. lags"]][which.min(ok$BIC)]
+}
+lag_tab <- rbind(lag_diag(pre19(us), "US, to 2019Q4"),
+                 lag_diag(pre19(ea), "Euro area, to 2019Q4"))
+p_us <- pick(lag_tab[lag_tab$Series == "US, to 2019Q4", ])
+p_ea <- pick(lag_tab[lag_tab$Series == "Euro area, to 2019Q4", ])
+
+# Monthly robustness rows: same rule, up to 24 lags, residual test up to 12 months.
+p_us_mon <- pick(lag_diag(pre19(us_mon), "m", lags_max = 24L, bg_order = 12L))
+p_ea_mon <- pick(lag_diag(pre19(ea_mon), "m", lags_max = 24L, bg_order = 12L))
+
+# Finite-sample five per cent critical value of DF-GLS (constant case), from
+# the simulated null distribution. The asymptotic value of -1.94 is too lenient
+# at these sample sizes.
+cv_gls <- local({
+  memo <- list()
+  function(n, p, reps = 2000L) {
+    key <- paste(n, p)
+    if (is.null(memo[[key]])) {
+      set.seed(n * 100 + p)
+      st <- replicate(reps, as.numeric(ur.ers(ts(cumsum(rnorm(n))), type = "DF-GLS",
+                                              model = "constant", lag.max = max(p, 1L))@teststat))
+      memo[[key]] <<- unname(quantile(st, 0.05))
+    }
+    memo[[key]]
+  }
+})
+```
+
+```{r tab-unitroot}
+# Lag orders read off Table A2 (samples to 2019Q4) and fixed for every sample of
+# each series: lowest BIC among orders whose Breusch-Godfrey test (order 4)
+# does not reject at 5%.
+p_sel <- c(us = p_us, us_m = p_us, ea = p_ea)
+
+run_tests <- function(x, label, p) {
+  adf <- ur.df(x, type = "drift", lags = p, selectlags = "Fixed")
+  pp  <- ur.pp(x, type = "Z-tau", model = "constant", lags = "short")
+  kp  <- ur.kpss(x, type = "mu", lags = "short")
+  gls <- ur.ers(x, type = "DF-GLS", model = "constant", lag.max = max(p, 1L))
+
+  adf_stat <- as.numeric(adf@teststat[1]); adf_cv <- adf@cval[1, "5pct"]
+  pp_stat  <- as.numeric(pp@teststat);     pp_cv  <- pp@cval[1, "5pct"]
+  kp_stat  <- as.numeric(kp@teststat);     kp_cv  <- kp@cval[1, "5pct"]
+  gls_stat <- as.numeric(gls@teststat);    gls_cv <- cv_gls(length(x), p)
+
+  adf_rej <- adf_stat < adf_cv
+  kp_rej  <- kp_stat  > kp_cv
+
+  reading <- if ( adf_rej && !kp_rej) "supports I(0)"
+        else if (!adf_rej &&  kp_rej) "compatible with I(1)"
+        else if ( adf_rej &&  kp_rej) "conflicting"
+        else                          "inconclusive"
+
+  data.frame(Series = label, T = length(x), `diff. lags` = p,
+             ADF = round(adf_stat, 2), `ADF 5%` = round(adf_cv, 2),
+             PP = round(pp_stat, 2),
+             `DF-GLS` = round(gls_stat, 2), `GLS 5%` = sprintf("%.2f", gls_cv),
+             KPSS = round(kp_stat, 3),
+             Reading = reading, check.names = FALSE)
+}
+
+levels_tab <- rbind(
+  run_tests(us,   "US, full",    p_sel[["us"]]),
+  run_tests(us_m, "US, matched", p_sel[["us_m"]]),
+  run_tests(ea,   "Euro area",          p_sel[["ea"]]))
+
+diffs_tab <- rbind(
+  run_tests(diff(us),   "US, full",    p_sel[["us"]]),
+  run_tests(diff(us_m), "US, matched", p_sel[["us_m"]]),
+  run_tests(diff(ea),   "Euro area",          p_sel[["ea"]]))
+
+# KPSS with the longer automatic bandwidth, as a check on the short-bandwidth
+# figures in the table.
+kpss_long <- sapply(list(us, us_m, ea), function(x)
+  as.numeric(ur.kpss(x, type = "mu", lags = "long")@teststat))
+
+# DF-GLS on the common pre-pandemic window, quoted in Section 4.2.
+gls_stat_of <- function(x, p) as.numeric(ur.ers(x, type = "DF-GLS", model = "constant",
+                                                lag.max = max(p, 1L))@teststat)
+x_us_pre <- window(us_m, end = c(2019, 4)); x_ea_pre <- window(ea, end = c(2019, 4))
+rob_pre_us_gls <- gls_stat_of(x_us_pre, p_sel[["us_m"]])
+rob_pre_ea_gls <- gls_stat_of(x_ea_pre, p_sel[["ea"]])
+rob_pre_us_cv  <- cv_gls(length(x_us_pre), p_sel[["us_m"]])
+
+kable(levels_tab, row.names = FALSE, booktabs = TRUE,
+      caption = "Unit-root and stationarity tests, levels, with a constant and no trend. Diff. lags counts lagged first differences. The Phillips-Perron critical value equals the ADF one shown, GLS 5% is the simulated finite-sample DF-GLS value and the KPSS value is 0.463. The reading combines ADF and KPSS, the pair with opposing nulls.")
+```
+
+Table 2 reports the tests in levels. The rule of Section 3.2 gives
+`r p_sel[["us"]]` lagged difference for the US series and `r p_sel[["ea"]]` for
+the euro area (Table A2), and at these orders the Breusch-Godfrey test finds no
+evidence of residual autocorrelation in the pre-pandemic samples.
+
+Over its full sample the US unemployment rate rejects the unit root. The
+Dickey-Fuller statistic of `r fmt(levels_tab$ADF[1])` falls below the five per
+cent critical value of `r fmt(levels_tab[["ADF 5%"]][1])`, and the KPSS
+statistic of `r fmt(levels_tab$KPSS[1], 3)` does not reject stationarity against
+a critical value of 0.463 (with the longer bandwidth it falls to
+`r fmt(kpss_long[1], 3)`). Over almost seventy-nine years the evidence points to
+reversion to a constant mean.
+
+For the euro area the Dickey-Fuller statistic of `r fmt(levels_tab$ADF[3])` is
+far from rejection, and the KPSS statistic of `r fmt(levels_tab$KPSS[3], 3)`
+does not reject stationarity either, and with the longer bandwidth it is
+further from doing so (`r fmt(kpss_long[3], 3)`). Neither null is rejected. This is the
+inconclusive cell, and on its own the row says little about the euro-area
+labour market, since being compatible with both hypotheses is not support for
+either.
+
+The middle row asks how much of this is about the sample rather than the region.
+It applies the same tests, with the same lag order, to the US series restricted
+to the euro-area window. Cut from `r levels_tab$T[1]` to `r levels_tab$T[2]`
+quarters, the Dickey-Fuller statistic moves from `r fmt(levels_tab$ADF[1])` to
+`r fmt(levels_tab$ADF[2])` and no longer rejects at five per cent. The window is
+also a different stretch of history (Section 3.3), but a verdict that reverses
+when the sample is shortened cannot establish the absence of mean reversion
+elsewhere.
+
+The other two unit-root tests do not follow the Dickey-Fuller test. For the
+restricted US sample the Phillips-Perron statistic of `r fmt(levels_tab$PP[2])`
+and the DF-GLS statistic of `r fmt(levels_tab[["DF-GLS"]][2])` both fall below
+their critical values, while for the euro area neither does. The DF-GLS split
+also holds without the pandemic. On samples ending in 2019Q4 (Table 7) the
+matched US statistic of `r fmt(rob_pre_us_gls)` is below its finite-sample
+critical value of `r fmt(rob_pre_us_cv)`, and the euro-area statistic of
+`r fmt(rob_pre_ea_gls)` is not.
+
+How much this split shows depends on the power of DF-GLS, which Section 4.4
+simulates. At the persistence both regions display before the pandemic it
+rejects only about one time in nine, so one rejection and one non-rejection is
+an ordinary outcome for two equally persistent series. The DF-GLS column gives
+better grounds than the Dickey-Fuller one for a transatlantic difference, but
+not strong ones, and DF-GLS gains its power by assuming the deterministic part
+is correctly specified, which the US volatility break makes less certain.
+
+```{r tab-unitroot-diff}
+kable(diffs_tab, row.names = FALSE, booktabs = TRUE,
+      caption = "Unit-root and stationarity tests, first differences.")
+```
+
+Table 3 repeats the exercise in first differences. All three series reject the
+unit root decisively and none rejects stationarity under KPSS, so each is
+integrated of order one at most. The open question is therefore whether the
+remaining root is exactly one or just close to it. Sections 4.3 and 4.4 measure
+how close, and how large a sample would be needed to tell.
+
+## Persistence and half-lives
+
+```{r tab-persistence}
+# Persistence is summarised twice. The sum of the autoregressive coefficients is
+# the AR(1)-equivalent parameter and feeds the half-life formula used in the
+# course slides; for an AR(p) with p > 1 that formula is an approximation, so
+# the half-life is also read off the impulse response directly.
+persistence <- function(x, label, p_ar) {
+  fit <- ar.ols(x, order.max = p_ar, aic = FALSE, demean = TRUE, intercept = TRUE)
+  phi <- as.numeric(fit$ar); rho <- sum(phi)
+  psi <- c(1, ARMAtoMA(ar = phi, ma = 0, lag.max = 4000))
+  hl_irf <- if (any(psi < 0.5)) which(psi < 0.5)[1] - 1 else NA_real_
+  data.frame(Series = label, T = length(x), `AR order` = p_ar,
+             `Sum of AR coef.` = round(rho, 3),
+             `Half-life, formula` = round(log(0.5) / log(rho) / 4, 1),
+             `Half-life, IRF` = round(hl_irf / 4, 1),
+             check.names = FALSE)
+}
+
+pre <- function(x) window(x, end = c(2019, 4))
+
+# The last two rows give the common pre-pandemic window, discussed below and
+# revisited in Section 4.5.
+pers_tab <- rbind(
+  persistence(us,        "US, full",               p_sel[["us"]]   + 1L),
+  persistence(us_m,      "US, matched",            p_sel[["us_m"]] + 1L),
+  persistence(ea,        "EA",                     p_sel[["ea"]]   + 1L),
+  persistence(pre(us_m), "US, matched, to 2019Q4", p_sel[["us_m"]] + 1L),
+  persistence(pre(ea),   "EA, to 2019Q4",          p_sel[["ea"]]   + 1L))
+
+rho_us_pre <- pers_tab[["Sum of AR coef."]][4]
+rho_ea_pre <- pers_tab[["Sum of AR coef."]][5]
+
+kable(pers_tab, row.names = FALSE, booktabs = TRUE,
+      caption = "Estimated persistence and implied half-lives, in years. The formula column applies the AR(1) expression to the sum of the autoregressive coefficients, and the IRF column reads the half-life off the impulse response. The last two rows end in 2019Q4. EA denotes the euro area.")
+```
+
+The test says whether the unit root is rejected, not how close to one the root
+is. Table 4 gives that number, and it is the one that carries the economics.
+
+Euro-area persistence is estimated at
+`r fmt(pers_tab[["Sum of AR coef."]][3], 3)`, a half-life of about
+`r fmt(pers_tab[["Half-life, IRF"]][3], 1)` years, so half of a shock to
+euro-area unemployment is still there six years later. That fits the twelve-year
+round trip in Figure 1 and puts the series in the range where, as Section 4.4
+shows, these tests have very little power. The estimate is below one, but that
+is weak evidence against a unit root. Least-squares estimates of persistence are
+biased downwards in samples of this length, and under a random walk an estimate
+around 0.95 to 0.98 is common. For the same reason the half-lives in Table 4 are
+more likely to understate than overstate the true ones.
+
+The two half-life columns are close for the full-window US rows but diverge for
+the euro area (`r fmt(pers_tab[["Half-life, formula"]][3], 1)` years against
+`r fmt(pers_tab[["Half-life, IRF"]][3], 1)`) and for the pre-pandemic samples.
+The AR(1) formula is only an approximation when the second autoregressive
+coefficient matters, and there the impulse-response figure is the one to prefer.
+No standard errors are reported, because conventional intervals are not valid
+when the largest root is near one and the procedures built for that case were
+not covered here, so differences between the figures are suggestive only.
+
+The matched US sample looks less persistent than the full sample, the opposite
+of what the loss of rejection in Table 2 would suggest. Section 4.5 traces this
+to the 2020 shock: a very large spike followed by a fast fall looks like strong
+mean reversion to the estimator. Without the pandemic the picture changes. The
+last two rows of Table 4 restrict both series to the window ending in 2019Q4 and
+give `r fmt(rho_us_pre, 3)` for the United States and `r fmt(rho_ea_pre, 3)` for
+the euro area. With 118 observations and a root this close to one the estimates
+are imprecise, so the sample cannot tell them apart, which is not the same as
+saying they are equal.
+
+## How much of the difference is power?
+
+```{r fig-rolling, fig.height = 4.6, fig.cap = "Rolling-window estimates on the US unemployment rate, 1948Q1-2019Q4. Each point summarises a window of 118 quarters, the length of the common sample up to 2019Q4, plotted against the quarter in which the window ends. The upper panel reports the Dickey-Fuller statistic against its five per cent critical value, and the lower panel reports the sum of the autoregressive coefficients."}
+roll_window <- function(x, W, p) {
+  n <- length(x); tt <- as.numeric(time(x))
+  do.call(rbind, lapply(1:(n - W + 1), function(s) {
+    w <- ts(as.numeric(x)[s:(s + W - 1)], start = tt[s], frequency = 4)
+    a <- ur.df(w, type = "drift", lags = p, selectlags = "Fixed")
+    f <- ar.ols(w, order.max = p + 1L, aic = FALSE, demean = TRUE, intercept = TRUE)
+    data.frame(end = tt[s + W - 1], adf = as.numeric(a@teststat[1]),
+               cv = a@cval[1, "5pct"], rho = sum(as.numeric(f$ar)))
+  }))
+}
+
+W  <- length(window(ea, end = c(2019, 4)))
+rw <- roll_window(window(us, end = c(2019, 4)), W, p_sel[["us"]])
+
+rej_rate  <- mean(rw$adf < rw$cv)
+rej_early <- mean(rw$adf[rw$end <  2000] < rw$cv[rw$end <  2000])
+rej_late  <- mean(rw$adf[rw$end >= 2000] < rw$cv[rw$end >= 2000])
+rej_dec   <- tapply(rw$adf < rw$cv, floor(rw$end / 10) * 10, mean)
+# Sensitivity of the rejection rate to the lag order.
+rw1       <- roll_window(window(us, end = c(2019, 4)), W, p_sel[["us"]] + 1L)
+rej_rate1 <- mean(rw1$adf < rw1$cv)
+
+op <- par(mfrow = c(2, 1), mar = c(3.2, 4, 2, 1), mgp = c(2.2, 0.6, 0), cex = 0.85)
+plot(rw$end, rw$adf, type = "l", lwd = 1.6, col = "grey25",
+     xlab = "", ylab = "ADF statistic", main = "Test statistic by window")
+abline(h = rw$cv[1], col = "firebrick", lty = 2)
+text(min(rw$end), rw$cv[1], "5% critical value", col = "firebrick",
+     pos = 3, cex = 0.7, offset = 0.2); box()
+plot(rw$end, rw$rho, type = "l", lwd = 1.6, col = "grey25",
+     xlab = "", ylab = "Sum of AR coefficients",
+     main = "Persistence by window"); box()
+par(op)
+```
+
+```{r tab-rolling}
+kable(data.frame(
+  Windows = nrow(rw), `Window length` = W,
+  `Rejection rate` = sprintf("%.0f%%", 100 * rej_rate),
+  `Ending before 2000` = sprintf("%.0f%%", 100 * rej_early),
+  `Ending 2000 or later` = sprintf("%.0f%%", 100 * rej_late),
+  check.names = FALSE), row.names = FALSE, booktabs = TRUE,
+  caption = "Share of rolling windows of the US series in which the unit root is rejected at five per cent.")
+```
+
+Figure 2 applies the test of Section 4.2 to every window of `r W` consecutive
+quarters in the US series between 1948Q1 and 2019Q4, `r nrow(rw)` windows in
+all, and Table 5 summarises the rejection frequencies.
+
+The unit root is rejected in only `r pct(rej_rate)` of windows, and in
+`r pct(rej_rate1)` with two lagged differences instead of one, so the figure
+depends somewhat on the lag order. Whether the other windows are failures of the
+test or correct non-rejections cannot be settled from the figure, because the
+process is not known to be stable over the sample, and the second panel
+suggests it is not. What the exercise does give is a base rate. On `r W`
+quarters of US data, failing to reject is the ordinary outcome, which is worth
+knowing when a single non-rejection elsewhere is offered as evidence.
+
+The second panel shows that the period matters too. The sum of the
+autoregressive coefficients rises from about `r fmt(head(rw$rho, 1), 2)` in the
+earliest windows, which end in the late 1970s, to about
+`r fmt(tail(rw$rho, 1), 2)` in those ending in 2019. US unemployment has become
+more persistent over the decades, consistent with the slow recoveries after the
+recessions of 1991, 2001 and 2009. Rejections fall as persistence rises. By the
+decade in which a window ends, the rejection rate is `r pct(rej_dec[["1970"]])`
+for the 1970s, `r pct(rej_dec[["1980"]])` for the 1980s,
+`r pct(rej_dec[["1990"]])` for the 1990s, `r pct(rej_dec[["2000"]])` for the
+2000s and `r pct(rej_dec[["2010"]])` for the 2010s. This also weakens the
+benchmark of Section 3.3, and the exercise is better read as showing that
+windows of this length usually fail to reject than as showing that the test
+misses something known to be there. Two more caveats apply. Consecutive windows share `r W - 1` of their `r W` observations, so these
+are descriptive frequencies without standard errors, and they come from one
+realisation of one series. The simulation below avoids both problems, which is
+why it carries the argument.
+
+```{r fig-power, cache = TRUE, fig.height = 4, fig.cap = "Simulated power of the augmented Dickey-Fuller test against stationary AR(1) alternatives, by persistence and sample size. Two thousand replications per cell. The critical value for each sample size is the fifth percentile of the simulated null distribution, so size is exact by construction. The dashed line marks eighty per cent power."}
+set.seed(706)
+REPS <- 2000L
+PHIS <- c(0.90, 0.95, 0.96, 0.97, 0.975, 0.98, 0.99)
+TS   <- c(118, 288, 500, 1000, 2000)
+LAGS <- p_sel[["ea"]]
+
+# The augmented Dickey-Fuller regression, written out explicitly.
+adf_t <- function(x, p) summary(adf_reg(x, p))$coefficients["lev", "t value"]
+
+sim_ar1 <- function(n, phi, burn = 200L) {
+  e <- rnorm(n + burn); x <- numeric(n + burn)
+  for (t in 2:(n + burn)) x[t] <- phi * x[t - 1] + e[t]
+  x[(burn + 1):(burn + n)]
+}
+
+cv_sim <- sapply(TS, function(n)
+  quantile(replicate(REPS, adf_t(sim_ar1(n, 1), LAGS)), 0.05))
+names(cv_sim) <- TS
+
+grid <- expand.grid(T = TS, phi = PHIS)
+grid$power <- mapply(function(n, phi) {
+  mean(replicate(REPS, adf_t(sim_ar1(n, phi), LAGS)) < cv_sim[as.character(n)])
+}, grid$T, grid$phi)
+
+# DF-GLS power at T = 118, against its own simulated critical value, so that the
+# two tests are compared at the same exact size.
+gls_t <- function(x, p) as.numeric(ur.ers(ts(x), type = "DF-GLS", model = "constant",
+                                          lag.max = max(p, 1L))@teststat)
+cv_gls118 <- quantile(replicate(REPS, gls_t(sim_ar1(118, 1), LAGS)), 0.05)
+gls_pow118 <- sapply(PHIS, function(phi)
+  mean(replicate(REPS, gls_t(sim_ar1(118, phi), LAGS)) < cv_gls118))
+
+op <- par(mar = c(4, 4, 1, 1), mgp = c(2.4, 0.7, 0), cex = 0.85)
+cols <- hcl.colors(length(PHIS), "Zissou1")
+plot(range(TS), c(0, 1), type = "n", log = "x",
+     xlab = "Sample size T (quarters, log scale)", ylab = "Power at 5%")
+abline(h = 0.8, lty = 2, col = "grey50")
+for (i in seq_along(PHIS)) {
+  s <- grid[grid$phi == PHIS[i], ]
+  lines(s$T, s$power, lwd = 1.8, col = cols[i])
+  points(s$T, s$power, pch = 16, cex = 0.6, col = cols[i])
+}
+legend("topleft", bty = "n", lwd = 1.8, col = cols, cex = 0.75,
+       legend = sprintf("phi = %.3f", PHIS), ncol = 2)
+box(); par(op)
+```
+
+```{r tab-power}
+at118  <- grid[grid$T == 118, c("phi", "power")]
+needed <- sapply(PHIS, function(ph) {
+  s <- grid[grid$phi == ph, ]
+  if (all(s$power < 0.8)) NA_integer_ else s$T[which(s$power >= 0.8)[1]]
+})
+
+pow975 <- at118$power[which(PHIS == 0.975)]
+pow95  <- at118$power[which(PHIS == 0.95)]
+pow90  <- at118$power[which(PHIS == 0.90)]
+gls975 <- gls_pow118[which(PHIS == 0.975)]
+gls95  <- gls_pow118[which(PHIS == 0.95)]
+need975 <- needed[which(PHIS == 0.975)]
+
+kable(data.frame(
+  phi = sprintf("%.3f", PHIS),
+  `Half-life (years)` = round(log(0.5) / log(PHIS) / 4, 1),
+  `Power at T = 118` = sprintf("%.0f%%", 100 * at118$power),
+  `DF-GLS power` = sprintf("%.0f%%", 100 * gls_pow118),
+  `T for 80% power` = ifelse(is.na(needed), "> 2000", needed),
+  `Years of data implied` = ifelse(is.na(needed), "> 500", round(needed / 4)),
+  check.names = FALSE), row.names = FALSE, booktabs = TRUE,
+  caption = "Simulated power at five per cent of the augmented Dickey-Fuller test, the DF-GLS test at T = 118, and the sample size the Dickey-Fuller test needs to reach eighty per cent power, by persistence.")
+```
+
+Figure 3 and Table 6 report the simulation. At a persistence of 0.975, close to
+the euro-area estimate, and at the sample size available, the test has
+`r pct(pow975)` power. The rolling windows reject more often
+(`r pct(rej_rate)`), but most of them are less persistent, with estimates
+between about `r fmt(min(rw$rho), 2)` and `r fmt(max(rw$rho), 2)`, and simulated
+power is `r pct(pow95)` at 0.95 and `r pct(pow90)` at 0.90. The two exercises are
+not strictly comparable, since the simulation uses a size-corrected critical
+value and the windows use the tabulated one and overlap, but read loosely they
+tell the same story. DF-GLS does better, as expected, but not by much where it
+matters: `r pct(gls975)` at 0.975 and `r pct(gls95)` at 0.95.
+
+Table 6 puts the implication in interpretable units. On this grid the smallest
+sample with eighty per cent power against a persistence of 0.975 is
+`r need975` quarters, or roughly `r round(need975 / 4)` years. Power at 500
+quarters is still well below eighty per cent and the grid has no point in
+between, so the true threshold lies somewhere between 125 and 250 years of data.
+Either figure is far beyond what exists for a monetary union less than thirty
+years old. At a persistence of 0.99, which the euro-area estimate does not
+exclude, power at this sample size is barely above the size of the test, and the
+procedure is close to uninformative.
+
+The Phillips-Perron test is not simulated. The euro-area Dickey-Fuller result in
+Table 2 is therefore what one would expect to see about nine times in ten, at
+roughly this sample size, against an alternative as persistent as the
+pre-pandemic matched US sample, whose estimate in Table 4 is
+`r fmt(rho_us_pre, 3)`. As evidence of hysteresis it is very weak. A
+non-rejection is slightly more likely under the null than under this
+alternative, but the likelihood ratio is so close to one that nothing should be
+built on it.
+
+## Robustness
+
+```{r tab-robust}
+pre <- function(x) window(x, end = c(2019, 4))
+
+brief <- function(x, label, p, freq = 4) {
+  a <- ur.df(x, type = "drift", lags = p, selectlags = "Fixed")
+  g <- ur.ers(x, type = "DF-GLS", model = "constant", lag.max = max(p, 1L))
+  g_cv <- cv_gls(length(x), p)
+  f <- ar.ols(x, order.max = p + 1L, aic = FALSE, demean = TRUE, intercept = TRUE)
+  rho <- sum(as.numeric(f$ar))
+  data.frame(Series = label, T = length(x), phi = round(rho, 3),
+             `Half-life, formula` = round(log(0.5) / log(rho) / freq, 1),
+             ADF = round(as.numeric(a@teststat[1]), 2),
+             `DF-GLS` = round(as.numeric(g@teststat), 2),
+             `GLS 5%` = sprintf("%.2f", g_cv),
+             `Rejects (ADF, GLS)` = paste(
+               ifelse(as.numeric(a@teststat[1]) < a@cval[1, "5pct"], "yes", "no"),
+               ifelse(as.numeric(g@teststat) < g_cv, "yes", "no"), sep = ", "),
+             check.names = FALSE)
+}
+
+rob_tab <- rbind(
+  brief(us,        "US, baseline",                   p_sel[["us"]]),
+  brief(pre(us),   "US, to 2019Q4",                  p_sel[["us"]]),
+  brief(us_trunc,  "US, to 2025Q3",                  p_sel[["us"]]),
+  brief(us_point,  "US, point sampling",             p_sel[["us"]]),
+  brief(us_mon,    "US, monthly, to 2025M9",         p_us_mon, freq = 12),
+  brief(us_m,      "US, matched, baseline",          p_sel[["us_m"]]),
+  brief(pre(us_m), "US, matched, to 2019Q4",         p_sel[["us_m"]]),
+  brief(ea,        "EA, baseline",            p_sel[["ea"]]),
+  brief(pre(ea),   "EA, to 2019Q4",           p_sel[["ea"]]),
+  brief(ea_point,  "EA, point sampling",      p_sel[["ea"]]),
+  brief(ea_mon,    "EA, monthly",             p_ea_mon, freq = 12),
+  brief(ecb,       "EA, ECB EA20", p_sel[["ea"]]))
+
+# Zivot-Andrews test: unit root against stationarity with one break in the
+# intercept at an unknown date. Pre-pandemic samples, so that 2020 does not pick
+# the break date.
+za <- function(x, p) {
+  z <- ur.za(x, model = "intercept", lag = p)
+  list(stat = as.numeric(z@teststat), cv = as.numeric(z@cval[2]),
+       date = lab(c(floor(time(x)[z@bpoint] + 1e-6),
+                    round((time(x)[z@bpoint] %% 1) * 4) + 1)))
+}
+za_us  <- za(pre(us),   p_sel[["us"]])
+za_usm <- za(pre(us_m), p_sel[["us_m"]])
+za_ea  <- za(pre(ea),   p_sel[["ea"]])
+
+kable(rob_tab, row.names = FALSE, booktabs = TRUE,
+      caption = "Robustness. Alternative samples, aggregation rules, frequencies and euro-area series. Half-lives are in years, so that frequencies are comparable. Rejections are at five per cent, against the tabulated ADF value and the simulated finite-sample DF-GLS value (GLS 5%) for each row's sample size. Monthly rows use lag orders selected at monthly frequency. EA denotes the euro area.")
+```
+
+Table 7 varies the discretionary choices of Section 3.
+
+Excluding the pandemic clarifies the picture and resolves the anomaly noted in
+Section 4.3. On samples ending in 2019Q4 US persistence rises while the
+euro-area estimate barely moves, so the low persistence of the matched US sample
+comes from the 2020 spike and not from the labour market. The main results
+survive. The long US sample still rejects, the short ones still do not under the
+Dickey-Fuller test, and in the common pre-pandemic window the two regions give
+estimates this sample cannot tell apart.
+
+One row cuts against the framing used so far. In the pre-pandemic window the
+euro-area Dickey-Fuller statistic of `r fmt(rob_tab$ADF[9])` is just short of
+the five per cent value of -2.88 and would reject at ten per cent, while the
+matched US statistic of `r fmt(rob_tab$ADF[7])` is further away. In the one comparison that holds both length and period
+fixed, the euro area is the closer of the two to rejecting. That fits badly with
+any reading in which Europe is the hysteretic case, and it fits the view taken
+here, that the question is unresolved at this sample size rather than resolved
+against the euro area.
+
+Ending the US sample in 2025Q3, which drops the quarter built from two months
+and the three that follow it, changes nothing, so the handling of the missing
+October 2025 observation carries no weight. Point sampling instead of averaging
+also leaves the picture unchanged once half-lives are expressed in years, and so
+does the monthly US series, truncated at September 2025 because the regression
+cannot run across an interior gap. The monthly rows use lag orders selected at
+monthly frequency by the same rule, with the residual test extended to twelve
+months (`r p_us_mon` lags for the United States and `r p_ea_mon` for the euro
+area).
+
+The monthly euro-area row is the exception. At monthly frequency estimated
+persistence rises to `r fmt(rob_tab$phi[11], 3)` and the half-life to about
+`r round(rob_tab[["Half-life, formula"]][11])` years, against
+`r fmt(rob_tab[["Half-life, formula"]][8], 1)` years for the quarterly series on
+the same formula. No rejection decision changes, so what the test can establish
+is unaffected, but the half-life clearly depends on frequency. Section 3.1 anticipated the mechanism.
+Finer sampling pushes the estimated coefficient towards one, and when the root
+is already near one a small move produces a very large change in the half-life.
+The quarterly figure is the one to quote, and the sensitivity shows how little
+precision these estimates carry.
+
+Replacing the OECD aggregate with the European Central Bank's fixed-composition
+series, which runs to 2026 but starts only in 2000, leaves the conclusions in
+place. Shorter and more recent, it rejects no more readily than the series it
+replaces.
+
+Structural breaks remain the main rival explanation. A one-time shift in the
+mean can make a stationary series look integrated [@perron1989; @papell2000].
+The Zivot-Andrews test [@zivot1992] allows one break in the intercept at an
+unknown date and keeps a unit root without break as the null. On the
+pre-pandemic samples it rejects for the long US series (`r fmt(za_us$stat)`,
+break in `r za_us$date`) against a five per cent value of `r fmt(za_us$cv)`, but
+not for the matched US sample (`r fmt(za_usm$stat)`) or the euro area
+(`r fmt(za_ea$stat)`, most likely break in `r za_ea$date`). Allowing for a break
+therefore changes no verdict. The fall in US volatility after the mid-1980s is a
+different kind of break, a change in the error variance, which these tests do
+not address and which can distort their size. Finally, the KPSS results do not
+depend on the bandwidth. With the longer automatic setting every statistic in
+Table 2 moves further from rejecting stationarity.
+
+# Conclusion
+
+Over almost seventy-nine years the US unemployment rate rejects the unit root,
+and the natural-rate description fits. Over the thirty-two years covered by
+euro-area data the Dickey-Fuller test rejects for neither region, and before the
+pandemic the two give persistence estimates that cannot be told apart, with
+half-lives of roughly five to seven years, which are more likely too short than
+too long.
+
+The main result concerns the test rather than Europe. The same US series that
+rejects over its full sample stops rejecting when cut to the length and period
+of the euro-area window. US windows of that length reject in about a third of
+cases, and simulation at the relevant persistence puts power near nine per
+cent. A euro-area non-rejection is what one would expect even if euro-area
+unemployment reverted as fast as the pre-pandemic US series in the same window.
+
+DF-GLS gives the one result that separates the regions. With finite-sample
+critical values it rejects for the restricted US sample and not for the euro
+area, with or without the pandemic years. Its simulated power at the relevant
+persistence is about eleven per cent, however, so the split is weak evidence of
+a real difference, and Zivot-Andrews tests allowing for a break leave every
+verdict unchanged.
+
+Two implications seem defensible. For the empirical literature, a contrast
+between persistent European and mean-reverting US unemployment needs care when
+it rests on a long American sample set against a short European one, since the
+asymmetry alone can produce it. For policy, the question that can be answered is
+how long reversion takes, not whether it happens, and on both sides of the
+Atlantic the answer is years rather than quarters. Whether a half-life of five
+to seven years is close enough to permanence to change what a central bank
+should do is beyond what this note can settle.
+
+Better data would not remove one further limit. The test assumes a constant
+autoregressive parameter, while the power calculation calls for a sample far
+longer than any period over which that is plausible. The rolling windows
+already show the US coefficient rising from about `r fmt(head(rw$rho, 1), 2)`
+to `r fmt(tail(rw$rho, 1), 2)`. A sample long enough to settle the question
+would span regimes with different parameters, so the limitation is structural
+and not a matter of data collection.
+
+Other limitations should be kept in view. The euro-area aggregate is built
+backwards before 1999, and the episode that motivated the hypothesis lies
+outside the sample. Breaks in the error variance are not addressed by the tests
+used. No standard errors are reported for the persistence estimates, so
+comparisons between them carry less weight than the point figures suggest. And
+the central claim is negative. What is shown is that the data are largely
+uninformative, which is weaker than a positive finding but more useful than a
+non-rejection presented as one.
+
+# References {-}
+
+<div id="refs"></div>
+
+\appendix
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{table}{0}
+
+# Appendix {-}
+
+```{r tab-audit-appendix}
+kable(audit_tab, row.names = FALSE, booktabs = TRUE,
+      caption = "Raw monthly data: coverage and missing observations.")
+```
+
+```{r tab-lag-appendix}
+kable(lag_tab, row.names = FALSE, booktabs = TRUE,
+      caption = "Lag-order diagnostics for the augmented Dickey-Fuller regression, samples ending in 2019Q4. The diff. lags column counts lagged first differences. BG p is the p-value of a Breusch-Godfrey test for residual autocorrelation up to four quarters, and values below 0.05 indicate that the order is insufficient. All orders are estimated on a common sample, so the criteria are comparable across rows.")
+```
