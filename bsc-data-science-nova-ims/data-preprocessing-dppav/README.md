@@ -1,6 +1,6 @@
 # Data Pre-processing and Visualization
 
-**Course:** Data Pre-processing and Visualization — NOVA IMS · May 2025 · Grade: 19/20
+**Course:** Data Pre-processing and Visualization — Nova IMS · May 2025 · Grade: 19/20
 
 **Stack:** SAS Enterprise Miner, Power BI, Excel
 

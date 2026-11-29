@@ -1,6 +1,6 @@
 # Forecasting Overnight Stays in Sweden
 
-**Course:** Forecasting Methods — NOVA IMS · May 2025 · Grade: 19/20
+**Course:** Forecasting Methods — Nova IMS · May 2025 · Grade: 19/20
 
 Box-Jenkins analysis of monthly overnight stays in Sweden (Eurostat), with a training set up to December 2019 and an out-of-sample test set from January 2020 to December 2024.
 

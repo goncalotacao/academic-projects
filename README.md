@@ -2,10 +2,10 @@
 
 Selected projects in which I led the analysis and implementation, from data preparation to modelling and write-up.
 
-- **BSc in Data Science** — NOVA Information Management School (NOVA IMS)
+- **BSc in Data Science** — Nova Information Management School (Nova IMS)
 - **MSc in Economics** — Nova School of Business and Economics (Nova SBE), in progress
 
-## BSc Data Science — NOVA IMS
+## BSc Data Science — Nova IMS
 
 | Project | Course | Date | Grade | Topics | Stack |
 |---|---|---|---|---|---|
