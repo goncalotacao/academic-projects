@@ -11,7 +11,7 @@ Selected projects in which I led the analysis and implementation, from data prep
 |---|---|---|---|---|---|
 | [Rare Species Image Classification](bsc-data-science-nova-ims/deep-learning-rare-species) | Deep Learning | Dec 2025 | 18/20 | CNNs, transfer learning (ResNet50V2, BioCLIP), embedding-based outlier detection (DBSCAN) | Python, TensorFlow/Keras, PyTorch/OpenCLIP |
 | [Forecasting Overnight Stays in Sweden](bsc-data-science-nova-ims/forecasting-overnight-stays-sweden) | Forecasting Methods | May 2025 | 19/20 | Box-Jenkins, seasonal ARIMA, forecast evaluation | R (fable, feasts, tsibble) |
-| [Evaluating the Breusch-Godfrey Test](bsc-data-science-nova-ims/econometrics-breusch-godfrey) | Econometrics | Dec 2025 | 20/20 | Monte Carlo simulation, serial correlation, size and power | R |
+| [Evaluating the Breusch-Godfrey Test](bsc-data-science-nova-ims/econometrics-breusch-godfrey) | Econometrics II | Dec 2025 | 20/20 | Monte Carlo simulation, serial correlation, size and power | R |
 | [Data Pre-processing & Visualization](bsc-data-science-nova-ims/data-preprocessing-dppav) | Data Pre-processing and Visualization | May 2025 | 19/20 | Data cleaning, missing values, multicollinearity, dashboards | SAS Enterprise Miner, Power BI, Excel |
 
 ## MSc Economics — Nova SBE
