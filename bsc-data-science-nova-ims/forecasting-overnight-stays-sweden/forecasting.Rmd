@@ -1,6 +1,6 @@
 ---
 title: "Forecasting Overnight Stays in Sweden"
-author: "Francisco Ferreira(20231713), Gonçalo Tacão(20231628), Pedro Silva(20231681)"
+author: "Francisco Ferreira, Gonçalo Tacão, Pedro Silva"
 affiliation: NOVA Information Management School
 date: "`r Sys.Date()`"
 output:

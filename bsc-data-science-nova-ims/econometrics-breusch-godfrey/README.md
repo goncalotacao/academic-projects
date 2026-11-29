@@ -1,6 +1,6 @@
 # Evaluating the Breusch-Godfrey Test for Serial Correlation
 
-**Course:** Econometrics — NOVA IMS · December 2025 · Individual project
+**Course:** Econometrics — NOVA IMS · December 2025 · Grade: 20/20 · Individual project
 
 Monte Carlo study of the Breusch-Godfrey test's performance in detecting serial correlation in time-series regressions with an AR(1) process, across different sample sizes and correlation strengths.
 

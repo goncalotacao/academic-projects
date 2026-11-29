@@ -7,7 +7,7 @@ secondary_colour: '#3b7ead'
 title: |
         **Evaluating the Breusch-Godfrey Test for Serial Correlation in Time Series**
 author: 
-  - name: Gonçalo Tacão | 20231628
+  - name: Gonçalo Tacão
   
 affiliation: NOVA Information Management School
 

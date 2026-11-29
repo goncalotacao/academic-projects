@@ -2,10 +2,10 @@
 title: "Unemployment: Hysteresis versus the Natural Rate"
 subtitle: "Evidence from the United States and the euro area, and the power of unit-root tests in short samples"
 author:
-  - "Gonçalo Tacão (78125)"
-  - "Constança Fernandes (78362)"
-  - "Maria Pimentel (62826)"
-  - "Leonor Macedo (56883)"
+  - "Gonçalo Tacão"
+  - "Constança Fernandes"
+  - "Maria Pimentel"
+  - "Leonor Macedo"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
 output:
   pdf_document:
