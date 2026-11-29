@@ -1,0 +1,391 @@
+---
+title: "Forecasting Overnight Stays in Sweden"
+author: "Francisco Ferreira(20231713), Gonçalo Tacão(20231628), Pedro Silva(20231681)"
+affiliation: NOVA Information Management School
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    number_sections: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    theme: cerulean
+    code_folding: hide
+    self_contained: true
+---
+
+## Context and Objective
+
+This project applies the Box-Jenkins methodology to forecast monthly overnight stays in Sweden. The dataset comprises monthly observations, selected for its economic relevance and pronounced seasonality. Forecasting overnight stays is valuable for planning in the tourism and hospitality sectors. The analysis follows a structured approach: identification, estimation, diagnostics, and forecast evaluation.
+
+## Data Description and Preprocessing
+
+The dataset, sourced from Eurostat, was imported in Excel format and transformed into a monthly time series. Overnight stays were scaled to thousands for readability. The data was divided into a training set (until December 2019) and a test set (January 2020 to December 2024) for out-of-sample forecast evaluation.
+
+```{r echo=FALSE,  message=FALSE, warning=FALSE}
+library(readxl)
+library(tidyverse)
+library(tsibble)
+library(fable)
+library(feasts)
+library(lubridate)
+library(urca)
+library(kableExtra)
+
+load("data_group_AB.RData")
+train_data <- data %>% filter_index(~ "2019 Dec")
+test_data <- data %>% filter_index("2020 Jan" ~ "2024 Dec")
+```
+
+```{r echo= FALSE, fig.cap="Fig. 1: Overnight Stays in Sweden" ,fig.align="center", warning=FALSE, results='hide'}
+autoplot(data, Nights)
+```
+
+## Initial Visualization and Variance Stability
+
+The need for a variance-stabilizing transformation was assessed using a time plot and the Guerrero method.
+
+```{r echo=FALSE,fig.cap="Fig. 2: Train Set", fig.align="center"}
+autoplot(train_data, Nights) +
+  labs(title = "", y = "Overnight stays in thousands", x = "")
+```
+
+Based on the Guerrero method, the estimated Box-Cox lambda was **0.05**, indicating the need for a Box-Cox transformation to stabilize variance, as variance increases with the trend. The transformed series will be used throughout the analysis unless stated otherwise.
+
+```{r echo=FALSE}
+lambda_val <- train_data %>%
+  features(Nights, features = guerrero) %>%
+  pull(lambda_guerrero)
+
+tibble(`Feature` = "Box-Cox lambda (Guerrero)", `Estimate` = round(lambda_val, 2)) %>%
+  kable(caption = "Table 1: Estimated Box-Cox lambda using the Guerrero method") %>%
+  kable_styling(bootstrap_options = c("striped", "condensed"), full_width = FALSE)
+```
+
+```{r echo=FALSE}
+train_data <- train_data %>%
+  mutate(Nights = box_cox(Nights, lambda_val))
+
+test_data <- test_data %>%
+  mutate(Nights = box_cox(Nights, lambda_val))
+```
+
+```{r echo=FALSE, fig.cap="Fig 3: Box-Cox transformed series of overnight stays in Sweden", fig.align="center"}
+autoplot(train_data, Nights) +
+  labs(title = "", y = "Box-Cox(Nights, λ = 0.05)", x = "")
+```
+
+The original series was right-skewed, while the transformed series is more symmetric and approximately normal, confirming the effectiveness of the transformation (Figure 4).
+
+```{r  echo=FALSE, fig.cap="Fig 4: Density Plots: Original vs Box-Cox Transformed", fig.align="center"}
+
+df1 <- data.frame(Value = data$Nights, Series = "Original")
+df2 <- data.frame(Value = box_cox(data$Nights, lambda_val), Series = "Box-Cox Transformed")
+
+df <- rbind(df1, df2)
+df$Series <- factor(df$Series, levels = c("Original", "Box-Cox Transformed"))
+
+ggplot(df, aes(x = Value, fill = Series)) +
+  geom_density(alpha = 0.5, color = "black") +
+  facet_wrap(~Series, scales = "free") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+## Decomposition and Seasonal Diagnostics
+
+STL decomposition was applied to analyse the time series structure, confirming a persistent upward trend and strong annual seasonality, with peaks typically in summer months (Figure 5).
+
+```{r echo=FALSE, fig.cap="Fig 5: STL Decomposition of Overnight Stays", fig.align="center"}
+decomp = train_data %>% model(STL(Nights)) %>% components()
+autoplot(decomp) + 
+  labs(title = "")
+```
+
+## Stationarity Testing and Differencing
+
+Stationarity was assessed using ACF/PACF plots, which revealed seasonal spikes suggesting non-stationarity and the presence of a seasonal unit root (Figure 6). The GTS t-sig approach was applied, followed by the Augmented Dickey-Fuller (ADF) test on the original series. Tests with 27 and 26 lags were not significant at the 10% level, but significance was reached with 25 lags.
+
+```{r echo=FALSE, fig.cap="Fig 6: ACF and PACF of the series", fig.align="center"}
+gg_tsdisplay(train_data, Nights, plot_type = "partial", lag = 36)
+```
+
+```{r echo=FALSE, results = 'hide'}
+train_vector <- pull(train_data, Nights)
+adf_27lags <- ur.df(train_vector, type="trend", lags = 27) 
+summary(adf_27lags)
+
+adf_26lags <- ur.df(train_vector, type="trend", lags = 26) 
+summary(adf_26lags)
+
+adf_25lags <- ur.df(train_vector, type="trend", lags = 25) 
+summary(adf_25lags)
+
+```
+
+The null hypothesis was not rejected at the 5% significance level with 25 lags, providing statistical evidence of non-stationarity and justifying the application of seasonal differencing.
+
+```{r echo=FALSE, fig.cap="Fig 7: ACF and PACF after seasonal differencing", fig.align="center", warning=FALSE}
+train_data <- train_data %>% mutate(differenced_12 = difference(Nights, 12))
+gg_tsdisplay(train_data, differenced_12, plot_type = "partial", lag = 36)
+```
+
+As the mean of the seasonally differenced series was not fully centred at zero (Figure 7), the ADF test was reapplied. Following the GTS t-sig procedure, tests with 25 and 24 lags showed no statistical evidence to reject the null at 10%, while rejection occurred with 23 lags.
+
+```{r echo=FALSE, results='hide'}
+train_vector_s <- na.omit(pull(train_data, differenced_12))
+
+adf_25lags_s <- ur.df(train_vector_s, type = "drift", lags = 25)
+summary(adf_25lags_s)
+
+adf_24lags_s <- ur.df(train_vector_s, type = "drift", lags = 24)
+summary(adf_24lags_s)
+
+adf_23lags_s <- ur.df(train_vector_s, type = "drift", lags = 23)
+summary(adf_23lags_s)
+```
+
+Although the test statistic (-2.8233) was close to the critical value (-2.88), no statistical evidence was found to reject the null hypothesis. Therefore, a first difference was applied to the seasonally differenced series.
+
+```{r echo=FALSE, fig.cap="Fig 8: ACF and PACF after seasonal + first differencing", fig.align="center", warning =FALSE}
+train_data <- train_data %>% mutate(differenced_13 = difference(differenced_12))
+gg_tsdisplay(train_data, differenced_13, plot_type = "partial", lag = 36)
+```
+
+Although the series appeared stationary (Figure 8), an additional test was conducted following the same procedure. With 23 lags, statistical evidence was found to reject the null hypothesis, indicating that the series is stationary.
+
+```{r echo=FALSE, results='hide'}
+train_vector_sf <- na.omit(pull(train_data, differenced_13))
+adf_25lags_f <- ur.df(train_vector_sf, type="none", lags = 25) 
+summary(adf_25lags_f)
+
+adf_24lags_f <- ur.df(train_vector_sf, type="none", lags = 24) 
+summary(adf_24lags_f)
+
+
+adf_23lags_f <- ur.df(train_vector_sf, type="none", lags = 23) 
+summary(adf_23lags_f)
+
+```
+
+## Model Selection
+
+Based on the ACF and PACF structure after applying seasonal and first differencing, a set of SARIMA models was selected. Table 2 summarises the specifications and the rationale for each candidate model.
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+model_summary <- tibble::tibble(
+  `Model` = c(
+    "ARIMA(0,1,1)(0,1,1)[12]",
+    "ARIMA(1,1,1)(0,1,1)[12]",
+    "ARIMA(1,1,1)(1,1,1)[12]",
+    "ARIMA(2,1,1)(0,1,1)[12]"),
+  `Justification` = c(
+    "Seasonal and non-seasonal MA(1) supported by ACF spikes at lag 1 and 12.",
+    "PACF suggests AR(1) due to lag 1 significance, ACF shows MA(1) and  seasonal MA(1) due to lag 1 and 12 relevance.",
+    "Gradual decay in ACF and PACF at seasonal lags supports both seasonal AR(1) and seasonal MA(1).",
+    "PACF with the two first significant lags suggests AR(2) and lag 12 spike suggests seasonal MA(1), as it is in the ACF."))
+
+kable(model_summary, caption = "Table 2: SARIMA Model Candidates and Justifications Based on ACF/PACF") %>%
+  kable_styling(bootstrap_options = c("striped", "condensed"), full_width = FALSE)
+```
+
+## Model Estimation and Comparison
+
+All models were estimated on the training set using the ARIMA() function from the fable package. Model comparison relied on Information Criteria (IC), where lower values reflect better fit adjusted for model complexity. The automatic ARIMA model was also included for comparison.
+
+```{r echo=FALSE}
+estimated_models <- train_data %>%
+  model(
+    arima_011011 = ARIMA(Nights ~ pdq(0,1,1) + PDQ(0,1,1)),
+    arima_111011 = ARIMA(Nights ~ pdq(1,1,1) + PDQ(0,1,1)),
+    arima_111111 = ARIMA(Nights ~ pdq(1,1,1) + PDQ(1,1,1)),
+    arima_211011 = ARIMA(Nights ~ pdq(2,1,1) + PDQ(0,1,1)),
+    auto = ARIMA(Nights))
+```
+
+```{r echo=FALSE}
+glance(estimated_models) %>%
+  select(.model, log_lik, AIC, AICc, BIC) %>%
+  arrange(AICc) %>%
+  kable(digits = 2, caption = "Table 3: Model Comparison Based on Information Criteria, d=1") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+None of the estimated models outperformed the automatic model in terms of IC (Table 3). However, since the initial t-statistic was close to the critical value, we proceeded to estimate the candidate models without the first difference (i.e., d = 0).
+
+```{r echo=FALSE}
+estimated_models2 <- train_data %>%
+  model(
+    arima_001011 = ARIMA(Nights ~ pdq(0,0,1) + PDQ(0,1,1)),
+    arima_101011 = ARIMA(Nights ~ pdq(1,0,1) + PDQ(0,1,1)),
+    arima_101111 = ARIMA(Nights ~ pdq(1,0,1) + PDQ(1,1,1)),
+    arima_201011 = ARIMA(Nights ~ pdq(2,0,1) + PDQ(0,1,1)),
+    auto = ARIMA(Nights))
+```
+
+```{r echo=FALSE}
+glance(estimated_models2) %>%
+  select(.model, log_lik, AIC, AICc, BIC) %>%
+  arrange(AICc) %>%
+  kable(digits = 2, caption = "Table 4: Model Comparison Based on Information Criteria, d=0") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+The removal of the first difference led to improvements in some models. Therefore, we proceeded to analyse the residuals of the two best models in both cases for further comparison.
+
+### Comparison when d=1
+
+Among the first estimated models, none outperformed the automatic one. However, ARIMA(1,1,1)(1,1,1)[12] and ARIMA(0,1,1)(0,1,1)[12] showed the lowest IC values, offering the best fit-complexity balance. Models like ARIMA(1,1,1)(0,1,1)[12] and ARIMA(2,1,1)(0,1,1)[12] showed no substantial differences. Therefore, **ARIMA(1,1,1)(1,1,1)[12]** and **ARIMA(0,1,1)(0,1,1)[12]** were retained for residual diagnostics and forecasting.
+
+### Comparison when d=0
+
+Among the second estimated models, ARIMA(1,0,1)(0,1,1)[12] and ARIMA(1,0,1)(1,1,1)[12] achieved the lowest IC values, balancing fit and complexity better than the automatic model. More complex models, such as ARIMA(2,0,1)(0,1,1)[12], showed no substantial improvements, while ARIMA(0,0,1)(0,1,1)[12] performed worse. Therefore, **ARIMA(1,0,1)(0,1,1)[12]** and **ARIMA(1,0,1)(1,1,1)[12]** were retained for residual diagnostics and forecasting.
+
+## Residual Diagnostics
+
+To assess model adequacy, the residuals were analysed through ACF plots, histograms, and white noise tests.
+
+```{r echo=FALSE, fig.cap="Fig 9: Residual diagnostics: ARIMA(1,1,1)(1,1,1)[12]", fig.align="center"}
+estimated_models %>% select(arima_111111) %>% gg_tsresiduals()
+```
+
+For **ARIMA(1,1,1)(1,1,1)[12]**, residuals are approximately centred around zero with no discernible pattern over time. All ACF spikes fall within the confidence bands, and the residuals distribution appears symmetric, supporting normality (Figure 9).
+
+```{r echo=FALSE, fig.cap="Fig. 10: Residual diagnostics: ARIMA(0,1,1)(0,1,1)[12]", fig.align="center"}
+estimated_models %>% select(arima_011011) %>% gg_tsresiduals()
+```
+
+```{r echo=FALSE, fig.cap="Fig. 11: Residual diagnostics: ARIMA(1,0,1)(1,1,1)[12]", fig.align="center"}
+estimated_models2 %>% select(arima_101111) %>% gg_tsresiduals()
+```
+
+```{r echo=FALSE, fig.cap="Fig. 12: Residual diagnostics: ARIMA(1,0,1)(0,1,1)[12]", fig.align="center"}
+estimated_models2 %>% select(arima_101011) %>% gg_tsresiduals()
+```
+
+The models **ARIMA(0,1,1)(0,1,1)[12]**, **ARIMA(1,0,1)(1,1,1)[12]**, and **ARIMA(1,0,1)(0,1,1)[12]** exhibit similar behaviour. Residuals are roughly centred around zero with no clear trend or structure. Most autocorrelation spikes lie within the confidence bounds, except for one at lag 14, likely due to random variation. The residuals are also approximately symmetric, supporting normality (Figures 10-12)
+
+Although visual inspection suggests white noise behaviour, statistical tests were conducted to confirm this.
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+
+lb1 <- augment(estimated_models) %>% filter(.model == "arima_011011") %>%
+  features(.innov, ljung_box, lag = 24, dof = 2)
+lb2 <- augment(estimated_models) %>% filter(.model == "arima_111011") %>%
+  features(.innov, ljung_box, lag = 24, dof = 3)
+lb3 <- augment(estimated_models2) %>% filter(.model == "arima_101111") %>%
+  features(.innov, ljung_box, lag = 24, dof = 4)
+lb4 <- augment(estimated_models2) %>% filter(.model == "arima_101011") %>%
+  features(.innov, ljung_box, lag = 24, dof = 3)
+
+
+bp1 <- augment(estimated_models) %>% filter(.model == "arima_011011") %>%
+  features(.innov, box_pierce, lag = 24, dof = 2)
+bp2 <- augment(estimated_models) %>% filter(.model == "arima_111011") %>%
+  features(.innov, box_pierce, lag = 24, dof = 3)
+bp3 <- augment(estimated_models2) %>% filter(.model == "arima_101111") %>%
+  features(.innov, box_pierce, lag = 24, dof = 4)
+bp4 <- augment(estimated_models2) %>% filter(.model == "arima_101011") %>%
+  features(.innov, box_pierce, lag = 24, dof = 3)
+
+
+ljung <- bind_rows(lb1, lb2, lb3, lb4)
+boxp <- bind_rows(bp1, bp2, bp3, bp4)
+
+combined <- left_join(ljung, boxp, by = ".model") %>%
+  rename(Model = .model,
+         `Ljung-Box Stat` = lb_stat,
+         `Ljung-Box p-value` = lb_pvalue,
+         `Box-Pierce Stat` = bp_stat,
+         `Box-Pierce p-value` = bp_pvalue)
+
+
+combined %>%
+  kable(digits = 4, caption = "Table 5: Ljung-Box and Box-Pierce Test Results") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                full_width = FALSE) %>%
+  row_spec(0, bold = TRUE, background = "#eaeaea")
+```
+
+For all tests and models, p-values exceeded the 5% significance level, rejecting the null hypothesis (Table 5). Thus, we have statistical evidence that the residuals exhibit white noise behaviour.
+
+## Forecast Accuracy Evaluation
+
+Standard error metrics were used to assess the model performance on unseen data:
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+
+fc_111111 <- forecast(estimated_models %>% select(arima_111111), h = nrow(test_data))
+fc_011011 <- forecast(estimated_models %>% select(arima_011011), h = nrow(test_data))
+fc_101111 <- forecast(estimated_models2 %>% select(arima_101111), h = nrow(test_data))
+fc_101011 <- forecast(estimated_models2 %>% select(arima_101011), h = nrow(test_data))
+
+
+acc_111111 <- accuracy(fc_111111, test_data)
+acc_011011 <- accuracy(fc_011011, test_data)
+acc_101111 <- accuracy(fc_101111, test_data)
+acc_101011 <- accuracy(fc_101011, test_data)
+
+
+bind_rows(acc_111111, acc_011011, acc_101111, acc_101011) %>%
+  filter(.type == "Test") %>%
+  select(.model, RMSE, MAE, MAPE, ME) %>%
+  arrange(RMSE) %>%
+  kable(digits = 3, caption = "Table 6: Forecast Accuracy on unseen data (chosen models)") %>%
+  kable_styling(bootstrap_options = c("striped", "condensed"), full_width = FALSE)
+
+```
+
+Among all accuracy measures, **ARIMA(1,0,1)(1,1,1)[12]** achieved the lowest values, making it the final model for forecasting. With a MAPE of approximately 4.9% (Table 6), the forecast error is low and suitable for applications such as tourism planning and demand estimation.
+
+#Forecast Plot
+
+```{r echo=FALSE, fig.cap="Fig 13: Forecast from ARIMA(1,0,1)(1,1,1)[12] on Original Scale", fig.align="center"}
+
+train_data_raw <- data %>% filter_index(~ "2019 Dec")
+test_data_raw  <- data %>% filter_index("2020 Jan" ~ "2024 Dec")
+
+
+model_raw <- train_data_raw %>%
+  model(arima_101111_raw = ARIMA(Nights ~ pdq(1,0,1) + PDQ(1,1,1)))
+
+
+model_raw %>%
+  forecast(h = nrow(test_data_raw)) %>%
+  autoplot(data)
+```
+
+```{r  echo=FALSE, fig.cap="Fig. 14:Forecast vs Actuals: Jan 2020 to Dec 2024", fig.align="center"}
+
+forecast_best <- forecast(estimated_models2 %>% select(arima_101111), h = nrow(test_data))
+
+
+forecast_best %>%
+  autoplot(test_data) +
+  coord_cartesian(xlim = c(yearmonth("2020 Jan"), yearmonth("2024 Dec"))) 
+  
+```
+
+The model reproduces the historical seasonal pattern, with summer peaks and winter declines. Prediction intervals widen over time, reflecting increasing uncertainty. The model overestimates values in 2020–2021 due to being trained on pre-COVID-19 data, but forecasts align well with the seasonal structure in subsequent years.
+
+## Final Considerations
+
+### Model Limitations and Alternatives
+
+ARIMA models have limitations in handling unexpected events like COVID-19, as they assume stable patterns over time and rely solely on past values, ignoring external factors influencing tourism (holidays, events, festivals, school breaks). A plausible alternative is **Exponential Smoothing (ETS)**, which adapts well to changing trends and seasonality, responding quickly to recent changes without being too sensitive to noise. To evaluate such models more robustly, the **Rolling Origin** cross-validation method can be used, where "the forecasting origin is repeatedly moved forward by a fixed number of observations, and forecasts are produced from each origin" (Tashman, 2000). This method is advantageous because it "allows obtaining several forecast errors for time series, which gives a better understanding of how the models perform" (Svetunkov & Petropoulos (2018)).
+
+### Final Conclusions
+
+In conclusion, **ARIMA(1,0,1)(1,1,1)[12]** was selected for its low forecast error and well-behaved residuals. The model captures seasonality effectively, despite overestimating values during the COVID-19 period, which it was not trained to anticipate. Nevertheless, forecasts align well with post-pandemic values, providing a reasonable projection of how the series might have evolved without the pandemic’s impact.
+
+## References
+
+Tashman, L.J. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting.
+
+Svetunkov, S., & Petropoulos, F. (2018). Discussion: Forecasting and Empirical Model Selection. International Journal of Forecasting.
+
+Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (3rd ed). OTexts.
+
+Eurostat (2024). Tourism statistics – nights spent at tourist accommodation establishments.

@@ -1,0 +1,223 @@
+---
+main_topsize: 0.1
+main_bottomsize: 0.1
+primary_colour: '#3b7ead'
+secondary_colour: '#3b7ead'
+
+title: |
+        **Evaluating the Breusch-Godfrey Test for Serial Correlation in Time Series**
+author: 
+  - name: Gonçalo Tacão | 20231628
+  
+affiliation: NOVA Information Management School
+
+author_textsize: '30pt'
+title_textsize: '80pt'
+width: '90cm'
+height: '150cm'
+
+title_textcol: '#FFFFFF'
+author_textcol: '#FFFFFF'
+font_family: 'times'
+titletext_fontfamily: 'times'
+
+logoleft_name: https&#58;//cityme.novaims.unl.pt/images/footer/novaims.png
+
+# poster body customization
+body_bgcol: '#FFFFFF'
+body_textsize: '48px'
+column_numbers: 4
+column_margins: '0.5in'
+columnline_col: '#FFFFFF'
+columnline_width: '3mm'
+columnline_style: 'dashed'
+
+output: 
+  posterdown::posterdown_html:
+    self_contained: false
+    pandoc_args: --mathjax
+    number_sections: false
+link-citations: true
+knit: pagedown::chrome_print
+---
+
+# **1. Introduction**
+
+The **Breusch-Godfrey (BGF)** test plays a crucial role in econometrics by detecting **serial correlation** in regression residuals. Identifying autocorrelation is essential because, in its presence, the Ordinary Least Squares (OLS) estimator is no longer **BLUE** (Best Linear Unbiased Estimator). More importantly, autocorrelation provides **invalid standard errors** and **invalid statistical inference**, even in large samples [1].
+
+What makes the BGF test stand out is its "encompassing nature"[2]. While older tests are often limited to simple structures, the BGF test is one of the "most appropriate" for dynamic models. It offers superior flexibility by allowing for "regressors that are not strictly exogenous, higher order of autoregressive schemes" and "moving averages of white noise error". This study evaluates the test’s effectiveness across different sample sizes and correlation strengths.
+
+# **2. Methodology**
+## **Data Simulation (Monte Carlo Simulation)**
+To evaluate the test's performance, we simulate a first-order autoregressive process, **AR(1)**, defined by:
+$$y_t = \rho y_{t-1} + \epsilon_t, \quad \epsilon_t \sim N(0,1)$$
+
+* **Serial Correlation ($\rho$):** Core variable varying across **0.2, 0.5, and 0.8**, representing weak, moderate, and strong correlation.
+* **Baseline ($\rho=0$):** Used to evaluate the **size** of the test or Type I error rate.
+* **Sample Sizes ($n$):** Simulated for $n \in \{50, 100, 200, 500\}$ to observe asymptotic properties.
+* **Robustness:** 1,000 Monte Carlo iterations were performed for each combination of $\rho$ and $n$ to ensure statistically significant results.
+
+## **The Breusch-Godfrey (BGF) Framework**
+The BGF test is a **Lagrange Multiplier (LM)** test. After estimating the model, the residuals $\hat{e}_t$ are regressed on the original regressors and their own lagged values:
+$$\hat{e}_t = \alpha_0 + \gamma_1 y_{t-1} + \rho_1 \hat{e}_{t-1} + \dots + \rho_k \hat{e}_{t-k} + u_t$$
+
+* **Hypothesis:** $H_0: \rho_1 = \dots = \rho_k = 0$ assumes no serial correlation up to order $k$.
+* **Implementation:** We set $\rho=1$ to match the AR(1) simulation framework.
+* **Distribution:** The test statistic $(n-k)R^2_e$ follows an **asymptotic $\chi^2_k$ distribution**.
+
+## **Test Application**
+
+The Breusch-Godfrey test is applied to the residuals of a simple regression model, where no predictors other than the constant term are included, simplifying the model and isolating the effect of the serial correlation. The test is evaluated under two conditions:
+
+-   **Size**: The size of the test is assessed by setting $\rho$ = 0 and measuring the rejection rate of the null hypothesis of no autocorrelation. This ensures that Type I errors are avoided (i.e., rejecting the null hypothesis when it is true).
+
+-   **Power**: The power of the test is assessed by varying $\rho$ and measuring the rejection rate of the null hypothesis of no autocorrelation. This allows us to evaluate the test’s ability to correctly reject the null hypothesis when serial correlation is present.
+
+```{r include = FALSE, echo=FALSE}
+library(lmtest)
+library(ggplot2)
+library(dplyr)
+library(purrr)
+
+set.seed(20231628)
+
+sample_sizes <- c(50, 100, 200, 500)
+rho_values <- c(0.2, 0.5, 0.8)
+num_simulations <- 1000
+
+simulate_bg_test <- function(sample_size, rho) {
+  bg_results <- numeric(num_simulations)
+  
+  for (i in 1:num_simulations) {
+    e <- rnorm(sample_size)
+    y <- numeric(sample_size)
+    y[1] <- e[1]
+    
+    for (t in 2:sample_size) {
+      y[t] <- rho * y[t - 1] + e[t]}
+    
+    model <- lm(y ~ 1)
+    bg_test <- bgtest(model, order = 1)
+    bg_results[i] <- ifelse(bg_test$p.value < 0.05, 1, 0)}
+  
+  rejection_rate <- mean(bg_results)
+  return(rejection_rate)}
+
+simulate_size_test <- function(sample_size) {
+  bg_results <- numeric(num_simulations)
+  
+  for (i in 1:num_simulations) {
+    e <- rnorm(sample_size)
+    y <- e
+    
+    model <- lm(y ~ 1)
+    bg_test <- bgtest(model, order = 1)
+    bg_results[i] <- ifelse(bg_test$p.value < 0.05, 1, 0)}
+  
+  size_rate <- mean(bg_results)
+  return(size_rate)}
+
+simulate_power_test <- function(sample_size, rho) {
+  bg_results <- numeric(num_simulations)
+  
+  for (i in 1:num_simulations) {
+    e <- rnorm(sample_size)
+    y <- numeric(sample_size)
+    y[1] <- e[1]
+    
+    for (t in 2:sample_size) {
+      y[t] <- rho * y[t - 1] + e[t]}
+    
+    model <- lm(y ~ 1)
+    bg_test <- bgtest(model, order = 1)
+    bg_results[i] <- ifelse(bg_test$p.value < 0.05, 1, 0)}
+  
+  power_rate <- mean(bg_results)
+  return(power_rate)}
+
+results <- expand.grid(sample_size = sample_sizes, rho = rho_values) %>%
+  mutate(rejection_rate = mapply(simulate_bg_test, sample_size, rho))
+
+size_results <- sapply(sample_sizes, simulate_size_test)
+
+power_results <- expand.grid(sample_size = sample_sizes, rho = rho_values) %>%
+  mutate(power = mapply(simulate_power_test, sample_size, rho))
+size_df <- data.frame(sample_size = sample_sizes, rho = 0, power = size_results)
+final_plot_data <- rbind(power_results, size_df)
+
+```
+
+# **3. Results and Discussion**
+
+The results of the simulation are presented in three key metrics: **rejection rate**, **test size**, and **test power**. 
+
+## **Rejection Rate**
+
+The **rejection rate** quantifies the frequency with which the **Breusch-Godfrey test** identifies statistical evidence against the null hypothesis of no serial correlation. It is observed (Fig.1) that this rate converges toward 100% as the parameter $\rho$ increases and the sample size ($n$) expands. This behavior demonstrates the test's **sensitivity**: larger samples and stronger correlations enhance the frequency of rejection.
+
+```{r echo=FALSE, warning=FALSE, fig.cap = "Breusch-Godfrey Test: Rejection Rate for Different Sample Sizes and Levels of Autocorrelation", fig.width = 12, fig.height = 8, out.width = "100%"}
+ggplot(final_plot_data, aes(x = factor(sample_size), y = factor(rho), fill = power)) +
+  geom_tile(color = "white", size = 0.7) +
+  geom_text(aes(label = scales::percent(power, accuracy = 1)), 
+            color = ifelse(final_plot_data$power > 0.5, "white", "black"), 
+            size = 8) +
+  scale_fill_gradientn(colors = c("#f7fbff", "#6baed6", "#08306b"), labels = scales::percent) +
+  labs(
+    x = "Sample Size (n)",
+    y = "Autocorrelation (ρ)",
+    fill = "Rejection Rate"
+  ) +
+  theme_minimal(base_size = 25) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    plot.title = element_text(face = "bold", size = 25),
+    axis.title = element_text(face = "bold")
+  )
+```
+
+## **Size of the Test**
+
+The **size** of the test is, as said before, evaluated for $\rho$ = 0. The expected rejection rate for this case should be **close to 5%** (the significance level). If the rejection rate exceeds 5%, the test may be over-rejecting and producing Type I errors. The results (Fig.2) show that the size of the test is near that value, with a rejection rate close to 5%, which shows that the test consistently maintains its **accuracy** across different conditions. This suggests that even as sample sizes increase, the test avoids **false positives**, meaning it doesn’t over-reject the null hypothesis when no correlation is present.
+```{r echo=FALSE, warning=FALSE, fig.cap = "Breusch-Godfrey Test: Power and Size for Different Sample Sizes and Levels of Autocorrelation", fig.width = 12, fig.height = 8, out.width = "100%"}
+ggplot(final_plot_data, aes(x = factor(sample_size), y = power, color = factor(rho), group = rho)) +
+  geom_hline(yintercept = 0.05, linetype = "dashed", color = "gray40", size = 0.8) +
+  geom_line(size = 1.2) +
+  geom_point(size = 8, stroke = 1.5, fill = "white", shape = 21) + 
+  scale_color_manual(
+    values = c("0" = "#2c3e50", "0.2" = "#3498db", "0.5" = "#9b59b6", "0.8" = "#e74c3c"),
+    labels = c("0 (Size)", "0.2", "0.5", "0.8")
+  ) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
+  labs(
+    x = "Sample Size (n)", 
+    y = "Rejection Rate",
+    color = "Autocorrelation (ρ)") +
+  theme_minimal(base_size = 25) +
+  theme(
+    legend.position = "top",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    plot.title = element_text(face = "bold", size = 25),
+    axis.title = element_text(face = "bold")
+  )
+```
+## **Power of the Test**
+
+The **power** of the test is evaluated for various values of $\rho$. The results (Fig.2) show that the **power of the test increases as** $\rho$ increases, which is expected since the test becomes more sensitive to serial correlation as the correlation strength grows. Additionally, the sample size plays an important role: **larger sample sizes** result in **higher power**, enabling the test to detect serial correlation more effectively and with **more confidence**, reducing the risk of false negatives. For example, the null hypothesis, for n = 50 was rejected 20% of the times for a $\rho$ of 0.2, while with a much larger sample (n = 500) was rejected 100% of the times, as seen in the images under.
+
+By analyzing the results, it is evident that the Breusch-Godfrey test is efficient in detecting serial correlation, particularly with larger sample sizes. However, its consistency may be affected in smaller samples, and the test assumes homoscedasticity and normality of residuals, violations of which can impact its performance.
+
+# **4. Conclusion**
+
+This study assessed the performance of the **Breusch-Godfrey test** in detecting serial correlation in time series data. The results showed that the test is more effective with larger sample sizes and stronger serial correlation, as the rejection rate increases under these conditions. The test demonstrated good control over **Type I errors** (size), with the rejection rate remaining close to 5% when no serial correlation was present. Additionally, the **power** of the test improved with larger sample sizes and stronger correlations, making it more reliable for detecting serial correlation as these factors increased.
+Unlike the Durbin-Watson test, the BGF remains valid in dynamic models with lagged endogenous variables, although its performance depends on the correct specification of the lag order[1].
+While the simulation provided robust insights, it was limited to a simple **AR(1) model**, and further research could extend the analysis to more complex models such as **ARMA** models. The findings suggest that the **Breusch-Godfrey test** is an effective tool for identifying serial correlation, particularly in larger datasets or cases of stronger serial correlation, being recommended to use larger sample sizes, especially when the correlation is weak.
+
+# **5. References**
+
+[1].	Wooldridge, J. M. Introductory Econometrics: A Modern Approach, 7th ed. Cengage Learning, 2020.
+[2].	Toor, E., & Islam, T. U. “Power Comparison of Autocorrelation Tests in Dynamic Models,” International Econometric Review, vol. 11, no. 2, pp. 58-69, 2019.
+
+
+

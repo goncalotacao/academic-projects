@@ -1,0 +1,19 @@
+# Academic Projects — Gonçalo Tacão
+
+Selected projects from my studies:
+
+- **BSc in Data Science** — NOVA Information Management School (NOVA IMS)
+- **MSc in Economics** — Nova School of Business and Economics (Nova SBE), in progress
+
+## BSc Data Science — NOVA IMS
+
+| Project | Course | Topics | Stack |
+|---|---|---|---|
+| [Rare Species Image Classification](bsc-data-science-nova-ims/deep-learning-rare-species) | Deep Learning | CNNs, transfer learning (ResNet50V2, BioCLIP), embedding-based outlier detection (DBSCAN) | Python, TensorFlow/Keras, PyTorch/OpenCLIP |
+| [Forecasting Overnight Stays in Sweden](bsc-data-science-nova-ims/forecasting-overnight-stays-sweden) | Forecasting Methods | Box-Jenkins, seasonal ARIMA, forecast evaluation | R (fable, feasts, tsibble) |
+| [Evaluating the Breusch-Godfrey Test](bsc-data-science-nova-ims/econometrics-breusch-godfrey) | Econometrics | Monte Carlo simulation, serial correlation, size and power | R |
+| [Data Pre-processing & Visualization](bsc-data-science-nova-ims/data-preprocessing-dppav) | Data Pre-processing and Visualization | Data cleaning, missing values, multicollinearity, dashboards | Power BI, Excel |
+
+## MSc Economics — Nova SBE
+
+Coming soon.
