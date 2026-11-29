@@ -28,5 +28,5 @@ Run from the `code/` folder; the scripts read `../data/`.
 
 **Stack:** R — urca, lmtest, knitr
 
-## Team
-Gonçalo Tacão, Constança Fernandes, Maria Pimentel, Leonor Macedo
+## Role
+Group project with Constança Fernandes, Leonor Macedo and Maria Pimentel. I did the analysis and code and wrote the paper.

@@ -23,4 +23,4 @@ Classification of images of rare species into 202 taxonomic families (Phylum + F
 - `functions.py` — helper functions (deduplication, embedding extraction, outlier detection, plotting)
 
 ## Role
-Sole developer: designed and implemented the full pipeline (data cleaning, modelling, evaluation) and wrote the report. Submitted as a group project (team: Constança Sá, Francisco Ferreira, Gonçalo Tacão, Pedro Silva).
+Group project with Constança Sá, Francisco Ferreira and Pedro Silva. I built the pipeline (data cleaning, modelling and evaluation) and wrote the report.

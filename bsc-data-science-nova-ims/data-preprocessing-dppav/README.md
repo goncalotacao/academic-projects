@@ -12,4 +12,4 @@ End-to-end data preparation project: duplicate removal and variable formatting, 
 - `dashboards.pbix` — Power BI dashboards
 
 ## Role
-Sole developer of the pre-processing and dashboards. Submitted as a group project (team: Constança Sá, Francisco Ferreira, Gonçalo Tacão, João Pinho, Pedro Silva).
+Group project with Constança Sá, Francisco Ferreira, João Pinho and Pedro Silva. I did the data pre-processing and built the dashboards.

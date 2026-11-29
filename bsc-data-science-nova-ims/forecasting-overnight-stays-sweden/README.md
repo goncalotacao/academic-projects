@@ -18,4 +18,4 @@ Variance stabilization, decomposition and seasonal diagnostics, unit-root testin
 **Stack:** R — fable, feasts, tsibble, urca, tidyverse
 
 ## Role
-Sole developer of the analysis and code. Submitted as a group project (team: Francisco Ferreira, Gonçalo Tacão, Pedro Silva).
+Group project with Francisco Ferreira and Pedro Silva. I did the analysis and wrote the code.
