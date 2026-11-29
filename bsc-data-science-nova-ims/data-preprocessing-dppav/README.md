@@ -1,6 +1,6 @@
 # Data Pre-processing and Visualization
 
-**Course:** Data Pre-processing and Visualization — NOVA IMS (2024/25)
+**Course:** Data Pre-processing and Visualization — NOVA IMS · May 2025
 
 End-to-end data preparation project: duplicate removal and variable formatting, exploratory statistics, data cleaning and filtering, multicollinearity analysis and missing-value handling, ending in an analytical base table and interactive dashboards.
 

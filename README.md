@@ -7,12 +7,12 @@ Selected projects from my studies:
 
 ## BSc Data Science — NOVA IMS
 
-| Project | Course | Topics | Stack |
-|---|---|---|---|
-| [Rare Species Image Classification](bsc-data-science-nova-ims/deep-learning-rare-species) | Deep Learning | CNNs, transfer learning (ResNet50V2, BioCLIP), embedding-based outlier detection (DBSCAN) | Python, TensorFlow/Keras, PyTorch/OpenCLIP |
-| [Forecasting Overnight Stays in Sweden](bsc-data-science-nova-ims/forecasting-overnight-stays-sweden) | Forecasting Methods | Box-Jenkins, seasonal ARIMA, forecast evaluation | R (fable, feasts, tsibble) |
-| [Evaluating the Breusch-Godfrey Test](bsc-data-science-nova-ims/econometrics-breusch-godfrey) | Econometrics | Monte Carlo simulation, serial correlation, size and power | R |
-| [Data Pre-processing & Visualization](bsc-data-science-nova-ims/data-preprocessing-dppav) | Data Pre-processing and Visualization | Data cleaning, missing values, multicollinearity, dashboards | Power BI, Excel |
+| Project | Course | Date | Topics | Stack |
+|---|---|---|---|---|
+| [Rare Species Image Classification](bsc-data-science-nova-ims/deep-learning-rare-species) | Deep Learning | Dec 2025 | CNNs, transfer learning (ResNet50V2, BioCLIP), embedding-based outlier detection (DBSCAN) | Python, TensorFlow/Keras, PyTorch/OpenCLIP |
+| [Forecasting Overnight Stays in Sweden](bsc-data-science-nova-ims/forecasting-overnight-stays-sweden) | Forecasting Methods | May 2025 | Box-Jenkins, seasonal ARIMA, forecast evaluation | R (fable, feasts, tsibble) |
+| [Evaluating the Breusch-Godfrey Test](bsc-data-science-nova-ims/econometrics-breusch-godfrey) | Econometrics | Dec 2025 | Monte Carlo simulation, serial correlation, size and power | R |
+| [Data Pre-processing & Visualization](bsc-data-science-nova-ims/data-preprocessing-dppav) | Data Pre-processing and Visualization | May 2025 | Data cleaning, missing values, multicollinearity, dashboards | Power BI, Excel |
 
 ## MSc Economics — Nova SBE
 

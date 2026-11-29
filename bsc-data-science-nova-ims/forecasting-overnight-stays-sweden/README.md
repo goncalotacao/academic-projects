@@ -1,6 +1,6 @@
 # Forecasting Overnight Stays in Sweden
 
-**Course:** Forecasting Methods — NOVA IMS
+**Course:** Forecasting Methods — NOVA IMS · May 2025
 
 Box-Jenkins analysis of monthly overnight stays in Sweden (Eurostat), with a training set up to December 2019 and an out-of-sample test set from January 2020 to December 2024.
 
@@ -11,6 +11,7 @@ Variance stabilization, decomposition and seasonal diagnostics, unit-root testin
 **ARIMA(1,0,1)(1,1,1)[12]** was selected for its low forecast error and well-behaved residuals. It overestimates during COVID-19 (outside the training data) but aligns well with post-pandemic values.
 
 ## Files
+- `forecasting.pdf` — rendered report
 - `forecasting.Rmd` — full analysis (R Markdown)
 - `data.RData` — dataset
 

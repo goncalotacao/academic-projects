@@ -1,6 +1,6 @@
 # Image Classification of Rare Species
 
-**Course:** Deep Learning — NOVA IMS (2025/26)
+**Course:** Deep Learning — NOVA IMS · December 2025
 
 Classification of images of rare species into 202 taxonomic families (Phylum + Family), using data from the Encyclopedia of Life curated in the BioCLIP study.
 

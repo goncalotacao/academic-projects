@@ -34,7 +34,7 @@ library(lubridate)
 library(urca)
 library(kableExtra)
 
-load("data_group_AB.RData")
+load("data.RData")
 train_data <- data %>% filter_index(~ "2019 Dec")
 test_data <- data %>% filter_index("2020 Jan" ~ "2024 Dec")
 ```
