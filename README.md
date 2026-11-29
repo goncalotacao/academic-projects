@@ -1,6 +1,6 @@
 # Academic Projects — Gonçalo Tacão
 
-Selected projects from my studies:
+Selected projects in which I led the analysis and implementation, from data preparation to modelling and write-up.
 
 - **BSc in Data Science** — NOVA Information Management School (NOVA IMS)
 - **MSc in Economics** — Nova School of Business and Economics (Nova SBE), in progress
