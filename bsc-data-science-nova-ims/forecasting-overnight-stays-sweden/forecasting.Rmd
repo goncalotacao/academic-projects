@@ -309,7 +309,7 @@ combined %>%
   row_spec(0, bold = TRUE, background = "#eaeaea")
 ```
 
-For all tests and models, p-values exceeded the 5% significance level, rejecting the null hypothesis (Table 5). Thus, we have statistical evidence that the residuals exhibit white noise behaviour.
+For all tests and models, the p-values exceed the 5% significance level, so we fail to reject the null hypothesis of no autocorrelation (Table 5). There is therefore no statistical evidence of remaining autocorrelation in the residuals, consistent with white-noise behaviour.
 
 ## Forecast Accuracy Evaluation
 
