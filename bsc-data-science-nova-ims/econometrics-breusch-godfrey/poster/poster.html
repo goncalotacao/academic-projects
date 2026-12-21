@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evaluating the Breusch-Godfrey Test for Serial Correlation in Time Series</title>
+<style>
+  @page { size: 1189mm 841mm; margin: 0; }
+  :root {
+    --navy: #1d3557; --blue: #2f6fa3; --light: #eef4fa; --ink: #1f2933; --muted: #5b6b7b;
+    --fs: 30.5pt;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1189mm; height: 841mm; }
+  body {
+    font-family: "Charter", "Iowan Old Style", Georgia, serif;
+    color: var(--ink); font-size: var(--fs); line-height: 1.38;
+    background: #fff; display: flex; flex-direction: column;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  header {
+    background: var(--navy); color: #fff;
+    display: grid; grid-template-columns: 200mm 1fr 200mm; align-items: center;
+    padding: 18mm 34mm 16mm; border-bottom: 5mm solid var(--blue);
+  }
+  header img { height: 46mm; }
+  .titles { text-align: center; }
+  h1 {
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif; font-weight: 700;
+    font-size: 74pt; line-height: 1.1; letter-spacing: -0.5pt;
+  }
+  .byline {
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+    margin-top: 7mm; font-size: 30pt; opacity: .9;
+  }
+  .byline b { font-weight: 600; }
+  .meta {
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+    text-align: right; font-size: 21pt; line-height: 1.5; opacity: .85;
+  }
+  main {
+    flex: 1; display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0 22mm; padding: 18mm 34mm 14mm;
+  }
+  .col { display: flex; flex-direction: column; gap: 11mm; min-height: 0; }
+  h2 {
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif; font-weight: 700;
+    font-size: 36pt; color: var(--navy); line-height: 1.1;
+    padding-bottom: 3mm; border-bottom: 1.6mm solid var(--blue); margin-bottom: 5mm;
+  }
+  h2 .n { color: var(--blue); margin-right: 5mm; }
+  h3 {
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif; font-weight: 600;
+    font-size: 27pt; color: var(--blue); margin: 4mm 0 2.5mm;
+  }
+  p + p { margin-top: 3.5mm; }
+  ul { padding-left: 9mm; margin-top: 3mm; }
+  li { margin-bottom: 2.5mm; }
+  li::marker { color: var(--blue); }
+  strong { color: var(--navy); }
+  .eq {
+    background: var(--light); border-left: 2mm solid var(--blue);
+    padding: 5mm 8mm; margin: 4mm 0; text-align: center;
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", serif;
+    font-size: 30pt; font-style: italic;
+  }
+  .eq .up { font-style: normal; }
+  .m { font-family: "STIX Two Math", "Times New Roman", serif; font-style: italic; white-space: nowrap; }
+  figure { margin: 3mm 0 1mm; }
+  figure img { width: 100%; display: block; }
+  figcaption {
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+    font-size: 21pt; color: var(--muted); margin-top: 2mm; line-height: 1.3;
+  }
+  figcaption b { color: var(--navy); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+  .stat {
+    background: var(--light); border-top: 2mm solid var(--blue);
+    padding: 5mm 5mm 4mm; text-align: center;
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+  }
+  .stat .v { font-size: 46pt; font-weight: 700; color: var(--navy); line-height: 1; }
+  .stat .l { font-size: 20pt; color: var(--muted); margin-top: 2.5mm; line-height: 1.25; }
+  .refs { font-size: 22pt; line-height: 1.35; }
+  .refs p + p { margin-top: 2.5mm; }
+  .grow { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <img src="https://cityme.novaims.unl.pt/images/footer/novaims.png" alt="NOVA IMS">
+  <div class="titles">
+    <h1>Evaluating the Breusch-Godfrey Test<br>for Serial Correlation in Time Series</h1>
+    <div class="byline"><b>Gonçalo Tacão</b> · NOVA Information Management School</div>
+  </div>
+  <div class="meta">Econometrics II<br>BSc in Data Science<br>December 2025</div>
+</header>
+
+<main>
+  <!-- Column 1 -->
+  <div class="col">
+    <section>
+      <h2><span class="n">1</span>Introduction</h2>
+      <p>The <strong>Breusch-Godfrey (BGF)</strong> test plays a crucial role in econometrics by detecting <strong>serial correlation</strong> in regression residuals. Identifying autocorrelation is essential because, in its presence, the Ordinary Least Squares (OLS) estimator is no longer <strong>BLUE</strong> (Best Linear Unbiased Estimator). More importantly, autocorrelation provides <strong>invalid standard errors</strong> and <strong>invalid statistical inference</strong>, even in large samples [1].</p>
+      <p>What makes the BGF test stand out is its “encompassing nature” [2]. While older tests are often limited to simple structures, the BGF test is one of the “most appropriate” for dynamic models. It offers superior flexibility by allowing for “regressors that are not strictly exogenous, higher order of autoregressive schemes” and “moving averages of white noise error”. This study evaluates the test’s effectiveness across different sample sizes and correlation strengths.</p>
+    </section>
+    <section>
+      <h2><span class="n">2</span>Methodology</h2>
+      <h3>Data simulation (Monte Carlo)</h3>
+      <p>To evaluate the test’s performance, we simulate a first-order autoregressive process, <strong>AR(1)</strong>, defined by:</p>
+      <div class="eq">y<sub>t</sub> = ρ y<sub>t−1</sub> + ε<sub>t</sub>,&ensp; ε<sub>t</sub> <span class="up">~</span> <span class="up">N(0, 1)</span></div>
+      <ul>
+        <li><strong>Serial correlation (<span class="m">ρ</span>):</strong> core variable varying across <strong>0.2, 0.5 and 0.8</strong>, representing weak, moderate and strong correlation.</li>
+        <li><strong>Baseline (<span class="m">ρ = 0</span>):</strong> used to evaluate the <strong>size</strong> of the test, or Type I error rate.</li>
+        <li><strong>Sample sizes (<span class="m">n</span>):</strong> simulated for <span class="m">n ∈ {50, 100, 200, 500}</span> to observe asymptotic properties.</li>
+        <li><strong>Robustness:</strong> 1,000 Monte Carlo iterations were performed for each combination of <span class="m">ρ</span> and <span class="m">n</span> to ensure statistically significant results.</li>
+      </ul>
+      <h3>The Breusch-Godfrey framework</h3>
+      <p>The BGF test is a <strong>Lagrange Multiplier (LM)</strong> test. After estimating the model, the residuals <span class="m">ê<sub>t</sub></span> are regressed on the original regressors and their own lagged values:</p>
+      <div class="eq">ê<sub>t</sub> = α<sub>0</sub> + γ<sub>1</sub> y<sub>t−1</sub> + ρ<sub>1</sub> ê<sub>t−1</sub> + … + ρ<sub>k</sub> ê<sub>t−k</sub> + u<sub>t</sub></div>
+      <ul>
+        <li><strong>Hypothesis:</strong> <span class="m">H<sub>0</sub>: ρ<sub>1</sub> = … = ρ<sub>k</sub> = 0</span> assumes no serial correlation up to order <span class="m">k</span>.</li>
+        <li><strong>Implementation:</strong> we set <span class="m">k = 1</span> to match the AR(1) simulation framework.</li>
+        <li><strong>Distribution:</strong> the test statistic <span class="m">(n − k)R<sup>2</sup><sub>e</sub></span> follows an <strong>asymptotic <span class="m">χ<sup>2</sup><sub>k</sub></span> distribution</strong>.</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Column 2 -->
+  <div class="col">
+    <section>
+      <h3 style="margin-top:0">Test application</h3>
+      <p>The test is applied to the residuals of a simple regression model with only a constant term, which isolates the effect of the serial correlation. It is evaluated under two conditions:</p>
+      <ul>
+        <li><strong>Size:</strong> with <span class="m">ρ = 0</span>, the rejection rate of the null of no autocorrelation measures how often Type I errors occur (rejecting the null when it is true).</li>
+        <li><strong>Power:</strong> varying <span class="m">ρ</span>, the rejection rate measures the test’s ability to correctly reject the null when serial correlation is present.</li>
+      </ul>
+    </section>
+    <section>
+      <h2><span class="n">3</span>Results and Discussion</h2>
+      <div class="stats">
+        <div class="stat"><div class="v">4–5%</div><div class="l">rejection rate with no autocorrelation (size), all <i>n</i></div></div>
+        <div class="stat"><div class="v">22% → 99%</div><div class="l">power at ρ = 0.2, from <i>n</i> = 50 to 500</div></div>
+        <div class="stat"><div class="v">≥ 90%</div><div class="l">power at ρ ≥ 0.5, every sample size</div></div>
+      </div>
+      <h3>Rejection rate</h3>
+      <p>The <strong>rejection rate</strong> quantifies how often the test finds evidence against the null of no serial correlation. It converges toward 100% as <span class="m">ρ</span> increases and the sample size <span class="m">n</span> expands (Fig. 1): larger samples and stronger correlations raise the frequency of rejection, which shows the test’s <strong>sensitivity</strong>.</p>
+    </section>
+    <figure>
+      <img src="fig1.png" alt="Heatmap of rejection rates">
+      <figcaption><b>Figure 1.</b> Rejection rate by sample size and level of autocorrelation (1,000 replications per cell, 5% level).</figcaption>
+    </figure>
+  </div>
+
+  <!-- Column 3 -->
+  <div class="col">
+    <section>
+      <h3 style="margin-top:0">Size and power of the test</h3>
+      <p>For <span class="m">ρ = 0</span> the rejection rate should be <strong>close to 5%</strong>, the significance level. It stays there at every sample size (Fig. 2), so the test avoids <strong>false positives</strong> and does not over-reject when no correlation is present.</p>
+      <p>The <strong>power</strong> of the test increases with <span class="m">ρ</span> and with <span class="m">n</span>. For <span class="m">ρ = 0.2</span>, the null was rejected about 20% of the time with <span class="m">n = 50</span> and close to 100% of the time with <span class="m">n = 500</span>. Its consistency may be weaker in small samples, and the test assumes homoscedastic, normal residuals.</p>
+    </section>
+    <figure>
+      <img src="fig2.png" alt="Power and size by sample size">
+      <figcaption><b>Figure 2.</b> Power and size of the test by sample size and level of autocorrelation. Dashed line: 5% nominal size.</figcaption>
+    </figure>
+    <section>
+      <h2><span class="n">4</span>Conclusion</h2>
+      <p>The <strong>Breusch-Godfrey test</strong> keeps good control of <strong>Type I errors</strong> and its <strong>power</strong> grows with sample size and correlation strength. Unlike the Durbin-Watson test, it remains valid in dynamic models with lagged endogenous variables, although it depends on the correct lag order [1]. The study is limited to an <strong>AR(1)</strong> model; future work could extend it to <strong>ARMA</strong> processes. Larger samples are recommended, especially when the correlation is weak.</p>
+    </section>
+    <section class="refs">
+      <h2 style="font-size:28pt"><span class="n">5</span>References</h2>
+      <p>[1] Wooldridge, J. M. <i>Introductory Econometrics: A Modern Approach</i>, 7th ed. Cengage Learning, 2020.</p>
+      <p>[2] Toor, E., &amp; Islam, T. U. “Power Comparison of Autocorrelation Tests in Dynamic Models,” <i>International Econometric Review</i>, 11(2), 58–69, 2019.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

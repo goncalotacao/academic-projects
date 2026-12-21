@@ -10,4 +10,5 @@ Monte Carlo study of the Breusch-Godfrey test's performance in detecting serial 
 
 ## Files
 - `paper.pdf` — paper (poster format)
-- `simulation.Rmd` — simulation code (R Markdown)
+- `simulation.Rmd` — simulation code (R Markdown, original posterdown source)
+- `poster/` — poster layout (`poster.html`, printed to PDF with Chrome) and figures (`figures.R`, run after the simulation)
