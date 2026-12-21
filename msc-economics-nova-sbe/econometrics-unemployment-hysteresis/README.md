@@ -1,6 +1,6 @@
 # Unemployment: Hysteresis versus the Natural Rate
 
-**Course:** Econometrics — MSc Economics, Nova SBE · November 2026
+**Course:** Econometrics — MSc Economics, Nova SBE · November 2026 · Grade: 20/20
 
 *Evidence from the United States and the euro area, and the power of unit-root tests in short samples.*
 
