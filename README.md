@@ -19,3 +19,4 @@ Selected projects in which I led the analysis and implementation, from data prep
 | Project | Course | Date | Grade | Topics | Stack |
 |---|---|---|---|---|---|
 | [Unemployment: Hysteresis vs the Natural Rate](msc-economics-nova-sbe/econometrics-unemployment-hysteresis) | Econometrics | Nov 2026 | 20/20 | Unit-root tests (ADF, DF-GLS, KPSS), matched samples, Monte Carlo power | R |
+| [IMF Stand-By Arrangement for Greece, 2017–2018](msc-economics-nova-sbe/macroeconomics-greece-imf-2017) | Macroeconomics | Nov 2026 | 18/20 | Debt sustainability analysis, IMF vs European Commission assumptions, gross financing needs | Excel |
